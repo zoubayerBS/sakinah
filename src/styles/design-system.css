@@ -106,15 +106,22 @@
 
 @layer base {
   * {
-    @apply border-[var(--color-border)];
+    @apply border-(--color-border);
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
-    @apply bg-[var(--color-bg-primary)] text-[var(--color-text-primary)] font-ui antialiased;
+    @apply bg-(--color-bg-primary) text-(--color-text-primary) font-ui antialiased;
   }
 
   #app {
-    @apply min-h-screen;
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   .arabic {
@@ -406,6 +413,26 @@
 }
 
 /* Utility Classes */
+.safe-top-header {
+  padding-top: max(1rem, calc(env(safe-area-inset-top) + 0.75rem));
+}
+
+.safe-top-page {
+  padding-top: max(1.5rem, calc(env(safe-area-inset-top) + 1rem));
+}
+
+.safe-bottom-nav {
+  bottom: max(1rem, calc(env(safe-area-inset-bottom) + 0.25rem));
+}
+
+.safe-bottom-floating {
+  bottom: calc(env(safe-area-inset-bottom) + 5.75rem);
+}
+
+.safe-bottom-spacer {
+  height: calc(env(safe-area-inset-bottom) + 9rem);
+}
+
 .text-gradient {
   background: linear-gradient(135deg, var(--color-text-primary) 0%, var(--color-text-secondary) 100%);
   -webkit-background-clip: text;

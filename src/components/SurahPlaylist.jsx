@@ -19,7 +19,7 @@ const SurahPlaylist = ({ isOpen, onClose, surahs, currentSurah, onSurahSelect, i
     return (
         <div className="fixed inset-0 z-[11000] flex items-end justify-center bg-black/40 backdrop-blur-sm animate-fade-in" onClick={onClose}>
             <div
-                className={`relative w-full max-w-[600px] h-[85vh] rounded-t-[2.5rem] flex flex-col overflow-hidden shadow-2xl animate-slide-up ${isDarkMode ? 'bg-[#1A1A1A]' : 'bg-[#FDFCFA]'}`}
+                className={`relative w-full max-w-[600px] h-[85dvh] rounded-t-[2.5rem] flex flex-col overflow-hidden shadow-2xl animate-slide-up ${isDarkMode ? 'bg-[#1A1A1A]' : 'bg-[#FDFCFA]'}`}
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Drag Handle */}
@@ -57,7 +57,7 @@ const SurahPlaylist = ({ isOpen, onClose, surahs, currentSurah, onSurahSelect, i
                 </div>
 
                 {/* Surah List */}
-                <div className="flex-1 overflow-y-auto px-4 pb-12 custom-scrollbar space-y-1">
+                <div className="flex-1 overflow-y-auto px-4 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] custom-scrollbar space-y-1">
                     {filteredSurahs.map((surah, idx) => {
                         const isActive = currentSurah?.number === surah.number;
                         return (

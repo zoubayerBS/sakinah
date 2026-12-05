@@ -629,7 +629,7 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
     return (
         <div
             ref={containerRef}
-            className="min-h-screen relative flex flex-col overflow-hidden transition-all duration-700 z-[500]"
+            className="min-h-[100dvh] relative flex flex-col overflow-hidden transition-all duration-700 z-[500]"
             style={{
                 backgroundColor: mode.bg,
                 color: mode.text,
@@ -707,10 +707,10 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                 >
                     {/* Page Content - immersive: no header labels, the HUD title covers them */}
                     <div
-                        className="relative z-10 w-full min-h-screen flex flex-col justify-start items-center mushaf-scroll transition-all duration-500"
+                        className="relative z-10 w-full min-h-[100dvh] flex flex-col justify-start items-center mushaf-scroll transition-all duration-500"
                         style={{
-                            paddingTop: 'max(6.75rem, calc(env(safe-area-inset-top) + 3.25rem))',
-                            paddingBottom: 'max(2.5rem, calc(env(safe-area-inset-bottom) + 0.75rem))'
+                            paddingTop: 'max(6.25rem, calc(env(safe-area-inset-top) + 3.75rem))',
+                            paddingBottom: 'max(4.5rem, calc(env(safe-area-inset-bottom) + 3.5rem))'
                         }}
                     >
                         {isLoading || isFontLoading ? (
@@ -1153,8 +1153,13 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                     align-items: baseline;
                     white-space: nowrap;
                     line-height: 2.1;
-                    overflow: hidden;
-                    padding-inline: 0.75rem;
+                    overflow: visible;
+                    padding-inline: 0.25rem;
+                }
+                @media (min-width: 640px) {
+                    .mushaf-line-auth {
+                        padding-inline: 0.75rem;
+                    }
                 }
                 .mushaf-line-auth--center {
                     justify-content: center;
@@ -1172,13 +1177,13 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                        multiplier is applied last so zooming still works. */
                     font-size: calc(
                         max(1rem, min(
-                            clamp(1.35rem, calc(3.6vw + 0.4rem), 2.6rem),
+                            clamp(1.05rem, calc(3.8vw + 0.1rem), 2.6rem),
                             calc((100vh - var(--mushaf-vpad, 16.5rem)) / 31.5)
                         )) * var(--mushaf-scale, 1)
                     );
                     font-size: calc(
                         max(1rem, min(
-                            clamp(1.35rem, calc(3.6vw + 0.4rem), 2.6rem),
+                            clamp(1.05rem, calc(3.8vw + 0.1rem), 2.6rem),
                             calc((100dvh - var(--mushaf-vpad, 16.5rem)) / 31.5)
                         )) * var(--mushaf-scale, 1)
                     );

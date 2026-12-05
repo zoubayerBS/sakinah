@@ -20,7 +20,7 @@ export const DBStatusToast = () => {
     if (!show || !hit) return null;
 
     return (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[1000] animate-in slide-in-from-bottom-4 duration-300">
+        <div className="fixed safe-bottom-floating left-1/2 -translate-x-1/2 w-max max-w-[calc(100vw-2rem)] z-[1000] animate-in slide-in-from-bottom-4 duration-300">
             <div className="bg-[#1A1A1A] border border-white/10 text-white/90 px-4 py-2 rounded-2xl shadow-2xl flex items-center gap-3 backdrop-blur-md">
                 <div className="w-8 h-8 rounded-full bg-[#8B7355]/20 flex items-center justify-center">
                     <Database size={14} className="text-[#8B7355]" />

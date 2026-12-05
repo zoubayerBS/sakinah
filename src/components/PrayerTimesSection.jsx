@@ -1,20 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { MapPin, Calendar, Clock, Sun, Moon, CloudSun, Sunrise, Sunset, Loader2 } from 'lucide-react';
 import { usePrayerTimes } from '../hooks/usePrayerTimes.js';
-
-// Compute Umm al-Qura Hijri date locally
-const getUmmAlQuraDate = (adjustment = -1) => {
-    const now = new Date();
-    now.setDate(now.getDate() + adjustment);
-    const day = new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn', { day: 'numeric' }).format(now);
-    const month = new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura', { month: 'long' }).format(now);
-    const year = new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn', { year: 'numeric' }).format(now).replace(/\s*هـ$/, '');
-    return { day, month, year };
-};
+import { getHijriDateParts } from '../utils/hijri-utils.js';
 
 const PrayerTimesSection = () => {
     // Default to Tunis for now, can be made dynamic later or use existing hook defaults
-    const { timings, date, meta, loading, error, city } = usePrayerTimes();
+    const { timings, date, meta, loading, error, city, adjustment } = usePrayerTimes();
     const [timeLeft, setTimeLeft] = useState('');
     const [nextPrayerName, setNextPrayerName] = useState('');
 
@@ -111,7 +102,7 @@ const PrayerTimesSection = () => {
 
     if (loading) {
         return (
-            <div className={`w-full py-8 flex items-center justify-center bg-[var(--color-bg-secondary)] border border-[var(--color-border)] shadow-sm rounded-3xl animate-pulse`}>
+            <div className={`w-full py-8 flex items-center justify-center bg-(--color-bg-secondary) border border-(--color-border) shadow-sm rounded-3xl animate-pulse`}>
                 <Loader2 className="animate-spin opacity-50" size={24} />
             </div>
         );
@@ -119,26 +110,28 @@ const PrayerTimesSection = () => {
 
     if (error || !timings) return null;
 
+    const hijriDate = getHijriDateParts(adjustment);
+
     return (
         <section className="w-full animate-fade-in" dir="rtl">
-            <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-3xl p-6 shadow-sm group relative overflow-hidden">
+            <div className="bg-(--color-bg-secondary) border border-(--color-border) rounded-3xl p-6 shadow-sm group relative overflow-hidden">
 
                 {/* Header: Location & Date */}
-                <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-6 border-b border-[var(--color-border)]">
+                <div className="flex flex-wrap items-center justify-between gap-4 mb-6 pb-6 border-b border-(--color-border)">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-[var(--color-bg-tertiary)] text-[var(--color-text-primary)] flex items-center justify-center">
+                        <div className="w-12 h-12 rounded-xl bg-(--color-bg-tertiary) text-(--color-text-primary) flex items-center justify-center">
                             <MapPin size={24} />
                         </div>
                         <div>
-                            <h3 className="font-arabic font-black text-xl lg:text-2xl text-[var(--color-text-primary)] tracking-tight">{city}</h3>
-                            <p className="text-xs text-[var(--color-text-tertiary)] opacity-80 font-ui font-bold">Moknine, Tunisia</p>
+                            <h3 className="font-arabic font-black text-xl lg:text-2xl text-(--color-text-primary) tracking-tight">{city}</h3>
+                            <p className="text-xs text-(--color-text-tertiary) opacity-80 font-ui font-bold">Moknine, Tunisia</p>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-4 text-sm text-[var(--color-text-primary)] bg-[var(--color-bg-tertiary)] px-4 py-2 rounded-xl">
+                    <div className="flex items-center gap-4 text-sm text-(--color-text-primary) bg-(--color-bg-tertiary) px-4 py-2 rounded-xl">
                         <div className="flex items-center gap-2">
-                            <Calendar size={18} className="text-[var(--color-accent)]" />
-                            <span className="font-arabic font-bold text-sm lg:text-lg">{getUmmAlQuraDate().day} {getUmmAlQuraDate().month}</span>
+                            <Calendar size={18} className="text-(--color-accent)" />
+                            <span className="font-arabic font-bold text-sm lg:text-lg">{hijriDate.day} {hijriDate.month}</span>
                         </div>
                         <div className="w-px h-6 bg-black/10 dark:bg-white/10"></div>
                         <div className="font-ui font-black opacity-60 tracking-tighter text-xs">{date.gregorian?.date}</div>
@@ -146,26 +139,26 @@ const PrayerTimesSection = () => {
                 </div>
 
                 {/* Fasting Progress Bar */}
-                <div className="mb-8 p-6 bg-[var(--color-bg-tertiary)] rounded-2xl relative overflow-hidden">
+                <div className="mb-8 p-6 bg-(--color-bg-tertiary) rounded-2xl relative overflow-hidden">
                     <div className="flex justify-between items-end mb-4 relative z-10">
                         <div className="flex flex-col items-start gap-1">
-                            <span className="text-[10px] lg:text-xs text-[var(--color-text-tertiary)] font-arabic font-bold">الإمساك</span>
-                            <span className="text-base lg:text-lg font-ui font-black text-[var(--color-text-primary)]">{timings.Imsak}</span>
+                            <span className="text-[10px] lg:text-xs text-(--color-text-tertiary) font-arabic font-bold">الإمساك</span>
+                            <span className="text-base lg:text-lg font-ui font-black text-(--color-text-primary)">{timings.Imsak}</span>
                         </div>
                         <div className="flex flex-col items-center">
-                            <span className="text-xs lg:text-sm font-arabic text-[var(--color-accent)] font-black mb-1 animate-pulse-slow">
+                            <span className="text-xs lg:text-sm font-arabic text-(--color-accent) font-black mb-1 animate-pulse-slow">
                                 {timeLeft ? `متبقي ${timeLeft}` : 'صيام مقبول'}
                             </span>
                         </div>
                         <div className="flex flex-col items-end gap-1">
-                            <span className="text-[10px] lg:text-xs text-[var(--color-text-tertiary)] font-arabic font-bold">الإفطار</span>
-                            <span className="text-base lg:text-lg font-ui font-black text-[var(--color-text-primary)]">{timings.Maghrib}</span>
+                            <span className="text-[10px] lg:text-xs text-(--color-text-tertiary) font-arabic font-bold">الإفطار</span>
+                            <span className="text-base lg:text-lg font-ui font-black text-(--color-text-primary)">{timings.Maghrib}</span>
                         </div>
                     </div>
 
-                    <div className="relative h-2 w-full bg-[var(--color-border)] rounded-full overflow-hidden">
+                    <div className="relative h-2 w-full bg-(--color-border) rounded-full overflow-hidden">
                         <div
-                            className="absolute top-0 right-0 h-full bg-[var(--color-accent)] transition-all duration-1000 ease-out"
+                            className="absolute top-0 right-0 h-full bg-(--color-accent) transition-all duration-1000 ease-out"
                             style={{ width: `${fastingProgress}%` }}
                         ></div>
                     </div>
@@ -180,12 +173,12 @@ const PrayerTimesSection = () => {
                             <div
                                 key={p}
                                 className={`flex flex-row items-center justify-between px-4 py-3 rounded-xl border transition-all ${isActive
-                                    ? 'bg-[var(--color-accent)]/10 text-[var(--color-accent)] border-[var(--color-accent)]/30'
-                                    : 'bg-transparent border-transparent text-[var(--color-text-primary)]'
+                                    ? 'bg-(--color-accent)/10 text-(--color-accent) border-(--color-accent)/30'
+                                    : 'bg-transparent border-transparent text-(--color-text-primary)'
                                     }`}
                             >
                                 <div className="flex items-center gap-3">
-                                    <Icon size={18} className={isActive ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-tertiary)]'} />
+                                    <Icon size={18} className={isActive ? 'text-(--color-accent)' : 'text-(--color-text-tertiary)'} />
                                     <span className={`font-arabic font-bold text-sm lg:text-base`}>
                                         {prayerNamesAr[p]}
                                     </span>

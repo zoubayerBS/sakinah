@@ -13,7 +13,7 @@ export const NavigationBar = ({ currentPage, onNavigate }) => {
 
     return (
         <nav
-            className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[var(--z-fixed)] w-[calc(100%-1.5rem)] max-w-md bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-[2rem] p-1.5 shadow-[0_8px_40px_rgba(0,0,0,0.12)]"
+            className="fixed safe-bottom-nav left-1/2 -translate-x-1/2 z-[var(--z-fixed)] w-[calc(100%-1.5rem)] max-w-md bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-[2rem] p-1.5 shadow-[0_8px_40px_rgba(0,0,0,0.12)]"
             role="navigation"
             aria-label="Main navigation"
             dir="rtl"

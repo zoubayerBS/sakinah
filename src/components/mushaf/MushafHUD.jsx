@@ -94,7 +94,7 @@ const MushafHUD = ({
             {/* ════════════════════════════════════════════════════════ */}
             <header
                 onClick={hudInteraction}
-                className={`absolute left-1/2 -translate-x-1/2 flex items-center gap-0.5 px-1.5 py-1 rounded-full transition-all duration-500 ${showCls} ${showControls ? 'translate-y-0' : '-translate-y-6'}`}
+                className={`absolute left-1/2 -translate-x-1/2 max-w-[calc(100vw-1rem)] flex items-center gap-0.5 px-1.5 py-1 rounded-full transition-all duration-500 ${showCls} ${showControls ? 'translate-y-0' : '-translate-y-6'}`}
                 style={{
                     top: 'max(0.75rem, calc(env(safe-area-inset-top) + 0.35rem))',
                     ...glassStyle,
@@ -201,7 +201,7 @@ const MushafHUD = ({
             {/* ════════════════════════════════════════════════════════ */}
             <nav
                 onClick={hudInteraction}
-                className={`absolute left-1/2 -translate-x-1/2 flex items-center gap-1 px-2 py-1.5 rounded-full transition-all duration-500 ${showCls} ${showControls ? 'translate-y-0' : 'translate-y-6'}`}
+                className={`absolute left-1/2 -translate-x-1/2 max-w-[calc(100vw-1rem)] flex items-center gap-1 px-2 py-1.5 rounded-full transition-all duration-500 ${showCls} ${showControls ? 'translate-y-0' : 'translate-y-6'}`}
                 style={{
                     bottom: 'max(0.75rem, calc(env(safe-area-inset-bottom) + 0.5rem))',
                     ...glassStyle,
@@ -219,7 +219,7 @@ const MushafHUD = ({
                 </button>
 
                 {/* Slider with the page number centered on top */}
-                <div className="relative flex items-center w-[140px] sm:w-52 shrink-0">
+                <div className="relative flex items-center w-[116px] sm:w-52 shrink-0">
                     <input
                         type="range"
                         min="1"

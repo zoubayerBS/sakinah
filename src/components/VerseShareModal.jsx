@@ -31,8 +31,8 @@ const VerseShareModal = ({ isOpen, onClose, verseData, mode }) => {
     if (!isOpen || !verseData) return null;
 
     return (
-        <div className="fixed inset-0 z-[11000] flex items-center justify-center p-6 bg-black/60 backdrop-blur-sm animate-fade-in">
-            <div className="relative w-full max-w-[450px] animate-scale-in">
+        <div className="fixed inset-0 z-[11000] flex items-center justify-center p-4 sm:p-6 overflow-y-auto bg-black/60 backdrop-blur-sm animate-fade-in">
+            <div className="relative w-full max-w-[450px] my-auto animate-scale-in">
                 {/* Close Button */}
                 <button
                     onClick={onClose}
@@ -54,14 +54,14 @@ const VerseShareModal = ({ isOpen, onClose, verseData, mode }) => {
                     </div>
 
                     {/* Card Content */}
-                    <div className="relative h-full flex flex-col items-center justify-center p-10 text-center">
+                    <div className="relative h-full flex flex-col items-center justify-center p-6 sm:p-10 text-center">
                         {/* Sacred Ornament Top */}
                         <div className="mb-8 opacity-20">
                             <img src="/ornament-top.svg" className="w-24 h-auto" onError={(e) => e.target.style.display = 'none'} />
                         </div>
 
                         <div className="flex-1 flex flex-col items-center justify-center">
-                            <p className="font-arabic text-3xl md:text-4xl leading-relaxed text-[#2C2C2C] mb-8" dir="rtl">
+                            <p className="font-arabic text-2xl sm:text-3xl md:text-4xl leading-relaxed text-[#2C2C2C] mb-6 sm:mb-8" dir="rtl">
                                 {verseData.textUthmani || verseData.text}
                             </p>
 

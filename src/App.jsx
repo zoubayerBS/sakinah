@@ -198,8 +198,8 @@ const AppContent = () => {
 
             <DBStatusToast />
 
-            {/* Bottom spacer — not needed on the Mushaf (immersive page) */}
-            {currentPage !== 'mushaf' && <div className="h-32"></div>}
+            {/* Bottom spacer — not needed on full-screen pages (Mushaf / Player) */}
+            {currentPage !== 'mushaf' && currentPage !== 'reading' && <div className="safe-bottom-spacer"></div>}
         </div>
     );
 };

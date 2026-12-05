@@ -58,7 +58,14 @@ export const OnboardingPage = ({ onComplete }) => {
     const isLast = currentSlide === slides.length - 1;
 
     return (
-        <div className="fixed inset-0 z-[99999] bg-[var(--color-bg-primary)] flex flex-col items-center justify-center p-8" dir="rtl">
+        <div
+            className="fixed inset-0 z-[99999] bg-[var(--color-bg-primary)] flex flex-col items-center justify-between sm:justify-center overflow-y-auto px-6"
+            style={{
+                paddingTop: 'max(2rem, calc(env(safe-area-inset-top) + 1rem))',
+                paddingBottom: 'max(2rem, calc(env(safe-area-inset-bottom) + 1rem))',
+            }}
+            dir="rtl"
+        >
             {/* Background Decoration */}
             <div className="absolute top-[15%] right-[-10%] w-[30rem] h-[30rem] bg-[var(--color-accent)]/5 rounded-full blur-[100px]"></div>
             <div className="absolute bottom-[15%] left-[-10%] w-[25rem] h-[25rem] bg-[var(--color-highlight)]/5 rounded-full blur-[80px]"></div>
@@ -111,7 +118,7 @@ export const OnboardingPage = ({ onComplete }) => {
             </div>
 
             {/* Bottom Controls */}
-            <div className="relative z-10 w-full max-w-md mt-12 space-y-4">
+            <div className="relative z-10 w-full max-w-md mt-8 sm:mt-12 space-y-4 shrink-0">
                 {/* Dot Indicators */}
                 <div className="flex justify-center gap-2">
                     {slides.map((_, i) => (

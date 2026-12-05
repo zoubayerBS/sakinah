@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowLeft, Flame, Award } from 'lucide-react';
 
 const KhitmaHeader = ({ onBack, isStarted, currentStreak, completedKhitmas = 0, progressPercentage = 0 }) => (
-    <header className="sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)]/80 backdrop-blur-xl border-b border-black/5 dark:border-white/5 px-4 md:px-6 py-3 md:py-6">
+    <header className="sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)]/80 backdrop-blur-xl border-b border-black/5 dark:border-white/5 px-4 md:px-6 pb-3 md:pb-6 safe-top-header">
         <div className="max-w-4xl mx-auto flex items-center justify-between" dir="rtl">
             <div className="flex items-center gap-3 md:gap-6">
                 <button

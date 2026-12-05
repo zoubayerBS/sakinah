@@ -40,16 +40,16 @@ export const SurahAudioPlayer = ({
     };
 
     return (
-        <div className="w-full h-full flex flex-col items-center justify-between py-10 px-6 relative overflow-hidden">
+        <div className="w-full min-h-full flex flex-col items-center justify-between py-3 sm:py-8 px-4 sm:px-6 relative">
 
             {/* 1. STANDALONE CALLIGRAPHY - PURE MINIMALISM */}
-            <div className={`relative z-20 w-full flex flex-col items-center justify-center mt-12 mb-8 transition-all duration-700 ${isAudioLoading ? 'opacity-0 scale-90' : 'opacity-100 scale-100'}`}>
-                <div className="relative flex items-center justify-center min-h-[300px]">
+            <div className={`relative z-20 w-full flex-1 flex flex-col items-center justify-center my-2 sm:my-6 transition-all duration-700 ${isAudioLoading ? 'opacity-0 scale-90' : 'opacity-100 scale-100'}`}>
+                <div className="relative flex items-center justify-center min-h-[130px] sm:min-h-[240px]">
                     {/* Surah Name Calligraphy (Icon) - Deep Black Ligature */}
                     <span
                         className="font-surah-name select-none leading-none animate-fade-in"
                         style={{
-                            fontSize: 'clamp(10rem, 30vw, 18rem)',
+                            fontSize: 'clamp(6.5rem, 26vw, 15rem)',
                             color: '#111111',
                             filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.05))'
                         }}
@@ -60,18 +60,18 @@ export const SurahAudioPlayer = ({
             </div>
 
             {/* 2. METADATA & PROGRESS SECTION - SPOTIFY STYLE */}
-            <div className={`w-full max-w-lg z-20 flex flex-col space-y-6 transition-all duration-700 ${isAudioLoading ? 'opacity-0 translate-y-6' : 'opacity-100 translate-y-0'}`}>
+            <div className={`w-full max-w-lg z-20 flex flex-col space-y-4 sm:space-y-6 transition-all duration-700 ${isAudioLoading ? 'opacity-0 translate-y-6' : 'opacity-100 translate-y-0'}`}>
 
                 {/* Metadata Row: Title (Left) + Bookmark (Right) */}
-                <div className="flex items-center justify-between w-full px-1">
-                    <div className="flex flex-col text-left overflow-hidden">
-                        <h2 className="text-3xl md:text-4xl font-black text-[var(--color-text-primary)] tracking-tighter truncate drop-shadow-sm">
+                <div className="flex items-center justify-between gap-3 w-full px-1">
+                    <div className="flex flex-col text-left min-w-0 flex-1 overflow-hidden">
+                        <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-[var(--color-text-primary)] tracking-tighter truncate drop-shadow-sm">
                             {surah.transliteration}
                         </h2>
-                        <span className="text-sm font-bold text-[var(--color-text-secondary)] tracking-wider uppercase mt-1 truncate">{reciterName}</span>
+                        <span className="text-xs sm:text-sm font-bold text-[var(--color-text-secondary)] tracking-wider uppercase mt-1 truncate">{reciterName}</span>
                     </div>
-                    <button className="p-3 text-[var(--color-text-tertiary)] hover:text-[var(--color-highlight)] transition-colors active:scale-90">
-                        <Bookmark className="w-7 h-7" />
+                    <button className="p-2.5 sm:p-3 shrink-0 text-[var(--color-text-tertiary)] hover:text-[var(--color-highlight)] transition-colors active:scale-90">
+                        <Bookmark className="w-6 h-6 sm:w-7 sm:h-7" />
                     </button>
                 </div>
 
@@ -128,9 +128,9 @@ export const SurahAudioPlayer = ({
 
                     <button
                         onClick={togglePlay}
-                        className="w-20 h-20 md:w-22 md:h-22 flex items-center justify-center text-[var(--color-bg-primary)] bg-[var(--color-text-primary)] rounded-full hover:scale-105 active:scale-95 transition-all shadow-2xl"
+                        className="w-16 h-16 sm:w-20 sm:h-20 flex items-center justify-center text-[var(--color-bg-primary)] bg-[var(--color-text-primary)] rounded-full hover:scale-105 active:scale-95 transition-all shadow-2xl"
                     >
-                        {isPlaying ? <Pause className="w-10 h-10 fill-current" /> : <Play className="w-10 h-10 fill-current translate-x-1" />}
+                        {isPlaying ? <Pause className="w-8 h-8 sm:w-10 sm:h-10 fill-current" /> : <Play className="w-8 h-8 sm:w-10 sm:h-10 fill-current translate-x-0.5 sm:translate-x-1" />}
                     </button>
 
                     <button

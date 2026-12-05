@@ -2,27 +2,19 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Moon, Utensils, Timer, Check, Flame } from 'lucide-react';
 import { usePrayerTimes } from '../hooks/usePrayerTimes.js';
 import { tapMedium, tapSuccess } from '../utils/haptics.js';
-
-// Umm al-Qura Hijri date helper
-const getHijriInfo = () => {
-    const now = new Date();
-    now.setDate(now.getDate() - 1); // -1 day adjustment
-    const month = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric' }).format(now);
-    const day = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric' }).format(now);
-    return { month: parseInt(month), day: parseInt(day) };
-};
+import { getHijriDateParts } from '../utils/hijri-utils.js';
 
 const RamadanWidget = () => {
-    const { timings } = usePrayerTimes();
+    const { timings, adjustment } = usePrayerTimes();
     const [fastingLog, setFastingLog] = useState(() => {
         try { return JSON.parse(localStorage.getItem('ramadan-fasting-log') || '{}'); }
         catch { return {}; }
     });
     const [countdown, setCountdown] = useState('');
 
-    const hijri = getHijriInfo();
-    const isRamadan = hijri.month === 9;
-    const ramadanDay = isRamadan ? hijri.day : 0;
+    const hijri = getHijriDateParts(adjustment);
+    const isRamadan = hijri.monthNumeric === 9;
+    const ramadanDay = isRamadan ? hijri.dayNumeric : 0;
 
     // Persist fasting log
     useEffect(() => {

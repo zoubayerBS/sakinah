@@ -125,52 +125,52 @@ export const DailyAyah = () => {
     };
 
     return (
-        <div className="p-6 bg-[var(--color-bg-secondary)]" dir="rtl">
+        <div className="p-5 sm:p-6 bg-(--color-bg-secondary)" dir="rtl">
             <div className="relative z-10 w-full">
-                <div className="flex items-center gap-2 mb-6">
-                    <span className="w-1.5 h-6 bg-[var(--color-accent)] rounded-full"></span>
-                    <h4 className="font-ui text-sm font-bold text-[var(--color-text-secondary)]">
+                <div className="flex items-center gap-2 mb-5 sm:mb-6">
+                    <span className="w-1.5 h-6 bg-(--color-accent) rounded-full"></span>
+                    <h4 className="font-ui text-sm font-bold text-(--color-text-secondary)">
                         آية اليوم
                     </h4>
                 </div>
 
                 {isLoading ? (
                     <div className="space-y-4 animate-pulse">
-                        <div className="h-8 bg-[var(--color-text-primary)]/10 rounded-full w-3/4 mr-auto"></div>
-                        <div className="h-8 bg-[var(--color-text-primary)]/10 rounded-full w-1/2 mr-auto"></div>
+                        <div className="h-8 bg-(--color-text-primary)/10 rounded-full w-3/4 mr-auto"></div>
+                        <div className="h-8 bg-(--color-text-primary)/10 rounded-full w-1/2 mr-auto"></div>
                     </div>
                 ) : (
-                    <div className="space-y-6">
-                        <p className="font-arabic font-bold text-3xl text-[var(--color-text-primary)] leading-relaxed text-right">
+                    <div className="space-y-5 sm:space-y-6">
+                        <p className="font-arabic font-bold text-2xl sm:text-3xl text-(--color-text-primary) leading-relaxed text-right">
                             {ayah.text}
                         </p>
 
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3 text-[var(--color-text-secondary)]">
-                                <span className="font-arabic font-bold text-lg">سورة {ayah.surah}</span>
-                                <span className="w-1 h-1 rounded-full bg-[var(--color-text-tertiary)]"></span>
-                                <span className="font-ui font-bold text-base">آية {ayah.number}</span>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex items-center gap-2.5 sm:gap-3 text-(--color-text-secondary) min-w-0">
+                                <span className="font-arabic font-bold text-base sm:text-lg truncate">سورة {ayah.surah}</span>
+                                <span className="w-1 h-1 shrink-0 rounded-full bg-(--color-text-tertiary)"></span>
+                                <span className="font-ui font-bold text-sm sm:text-base whitespace-nowrap">آية {ayah.number}</span>
                             </div>
 
                             {/* Action Buttons */}
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={handleToggleTafsir}
-                                    className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${showTafsir ? 'bg-[var(--color-accent)] text-white' : 'bg-black/5 dark:bg-white/5 text-[var(--color-text-tertiary)] hover:text-[var(--color-accent)]'}`}
+                                    className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all ${showTafsir ? 'bg-(--color-accent) text-white' : 'bg-black/5 dark:bg-white/5 text-(--color-text-tertiary) hover:text-(--color-accent)'}`}
                                     title="التفسير"
                                 >
                                     <BookOpen size={16} />
                                 </button>
                                 <button
                                     onClick={handleCopy}
-                                    className="w-9 h-9 rounded-xl flex items-center justify-center bg-black/5 dark:bg-white/5 text-[var(--color-text-tertiary)] hover:text-[var(--color-accent)] transition-all"
+                                    className="w-9 h-9 rounded-xl flex items-center justify-center bg-black/5 dark:bg-white/5 text-(--color-text-tertiary) hover:text-(--color-accent) transition-all"
                                     title="نسخ"
                                 >
                                     {copied ? <Check size={16} className="text-green-500" /> : <Copy size={16} />}
                                 </button>
                                 <button
                                     onClick={handleShare}
-                                    className="w-9 h-9 rounded-xl flex items-center justify-center bg-black/5 dark:bg-white/5 text-[var(--color-text-tertiary)] hover:text-[var(--color-accent)] transition-all"
+                                    className="w-9 h-9 rounded-xl flex items-center justify-center bg-black/5 dark:bg-white/5 text-(--color-text-tertiary) hover:text-(--color-accent) transition-all"
                                     title="مشاركة"
                                 >
                                     <Share2 size={16} />
@@ -181,14 +181,14 @@ export const DailyAyah = () => {
                         {/* Tafsir Panel */}
                         {showTafsir && (
                             <div className="animate-fade-in bg-black/5 dark:bg-white/5 rounded-2xl p-5 border border-black/5 dark:border-white/5">
-                                <p className="text-xs font-arabic font-bold text-[var(--color-accent)] mb-3">تفسير الميسر</p>
+                                <p className="text-xs font-arabic font-bold text-(--color-accent) mb-3">تفسير الميسر</p>
                                 {tafsirLoading ? (
                                     <div className="space-y-2 animate-pulse">
-                                        <div className="h-4 bg-[var(--color-text-primary)]/10 rounded-full w-full"></div>
-                                        <div className="h-4 bg-[var(--color-text-primary)]/10 rounded-full w-3/4"></div>
+                                        <div className="h-4 bg-(--color-text-primary)/10 rounded-full w-full"></div>
+                                        <div className="h-4 bg-(--color-text-primary)/10 rounded-full w-3/4"></div>
                                     </div>
                                 ) : (
-                                    <p className="font-arabic text-sm text-[var(--color-text-secondary)] leading-relaxed">
+                                    <p className="font-arabic text-sm text-(--color-text-secondary) leading-relaxed">
                                         {tafsirText}
                                     </p>
                                 )}

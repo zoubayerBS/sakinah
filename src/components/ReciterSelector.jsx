@@ -73,7 +73,7 @@ export const ReciterSelector = ({ isOpen, onClose, selectedReciter, selectedMosh
             ></div>
 
             {/* Modal Content */}
-            <div className="relative w-full max-w-2xl bg-[var(--color-bg-primary)] rounded-[var(--radius-xl)] shadow-2xl border border-[var(--color-border)] overflow-hidden flex flex-col max-h-[80vh] animate-slide-up">
+            <div className="relative w-full max-w-2xl bg-[var(--color-bg-primary)] rounded-[var(--radius-xl)] shadow-2xl border border-[var(--color-border)] overflow-hidden flex flex-col max-h-[82dvh] animate-slide-up">
 
                 {/* Header */}
                 <div className="px-6 py-4 border-b border-[var(--color-border)] flex items-center justify-between bg-[var(--color-bg-secondary)]">
@@ -124,7 +124,9 @@ export const ReciterSelector = ({ isOpen, onClose, selectedReciter, selectedMosh
 
                             return (
                                 <div key={reciter.identifier} className="space-y-2">
-                                    <button
+                                    <div
+                                        role="button"
+                                        tabIndex={0}
                                         onClick={(e) => {
                                             e.preventDefault();
                                             e.stopPropagation();
@@ -139,22 +141,28 @@ export const ReciterSelector = ({ isOpen, onClose, selectedReciter, selectedMosh
                                             };
                                             onSelect(selected);
                                         }}
-                                        className={`w-full flex items-center justify-between p-4 rounded-[var(--radius-lg)] transition-all ${selectedReciter === reciter.identifier
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter' || e.key === ' ') {
+                                                e.preventDefault();
+                                                e.currentTarget.click();
+                                            }
+                                        }}
+                                        className={`w-full flex items-center justify-between gap-2 p-3 sm:p-4 rounded-[var(--radius-lg)] transition-all cursor-pointer ${selectedReciter === reciter.identifier
                                             ? 'bg-[var(--color-accent)]/10 border border-[var(--color-accent)]'
                                             : 'hover:bg-[var(--color-bg-secondary)] border border-transparent'
                                             }`}
                                         dir="rtl"
                                     >
-                                        <div className="flex items-center space-x-4 space-x-reverse text-right">
-                                            <div className={`w-12 h-12 rounded-full flex items-center justify-center ${selectedReciter === reciter.identifier ? 'bg-[var(--color-accent)] text-white' : 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]'
+                                        <div className="flex items-center gap-3 text-right min-w-0 flex-1">
+                                            <div className={`w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-full flex items-center justify-center ${selectedReciter === reciter.identifier ? 'bg-[var(--color-accent)] text-white' : 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)]'
                                                 }`}>
-                                                <User size={24} />
+                                                <User size={22} />
                                             </div>
-                                            <div>
-                                                <p className="font-bold text-[var(--color-text-primary)]">
+                                            <div className="min-w-0 flex-1">
+                                                <p className="font-bold text-[var(--color-text-primary)] truncate">
                                                     {reciter.name}
                                                 </p>
-                                                <p className="text-[10px] text-[var(--color-text-tertiary)] mt-1">
+                                                <p className="text-[10px] text-[var(--color-text-tertiary)] mt-1 truncate">
                                                     ID: {reciter.identifier}
                                                 </p>
                                                 {hasMultipleMoshaf && (
@@ -164,23 +172,26 @@ export const ReciterSelector = ({ isOpen, onClose, selectedReciter, selectedMosh
                                                 )}
                                             </div>
                                         </div>
-                                        {selectedReciter === reciter.identifier && (
-                                            <div className="w-6 h-6 bg-[var(--color-accent)] rounded-full flex items-center justify-center">
-                                                <Check size={14} className="text-white" />
-                                            </div>
-                                        )}
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            {selectedReciter === reciter.identifier && (
+                                                <div className="w-6 h-6 bg-[var(--color-accent)] rounded-full flex items-center justify-center">
+                                                    <Check size={14} className="text-white" />
+                                                </div>
+                                            )}
 
-                                        {/* Favorite heart */}
-                                        <button
-                                            onClick={(e) => { e.stopPropagation(); toggleFavorite(reciter.identifier); }}
-                                            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-                                        >
-                                            <Heart
-                                                size={16}
-                                                className={favorites.includes(reciter.identifier) ? 'text-red-500 fill-red-500' : 'text-[var(--color-text-tertiary)]'}
-                                            />
-                                        </button>
-                                    </button>
+                                            {/* Favorite heart */}
+                                            <button
+                                                type="button"
+                                                onClick={(e) => { e.stopPropagation(); toggleFavorite(reciter.identifier); }}
+                                                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                                            >
+                                                <Heart
+                                                    size={16}
+                                                    className={favorites.includes(reciter.identifier) ? 'text-red-500 fill-red-500' : 'text-[var(--color-text-tertiary)]'}
+                                                />
+                                            </button>
+                                        </div>
+                                    </div>
 
                                     {hasMultipleMoshaf && expandedReciterId === reciter.identifier && (
                                         <div className="flex flex-wrap gap-2 pr-4" dir="rtl">

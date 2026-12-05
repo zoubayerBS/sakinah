@@ -85,7 +85,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, onUpdateKhitma }) 
 
         <div
             ref={scrollContainerRef}
-            className="min-h-screen pb-24 relative overflow-hidden mesh-bg"
+            className="min-h-[100dvh] pb-16 relative overflow-x-clip mesh-bg"
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
@@ -104,24 +104,24 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, onUpdateKhitma }) 
                 </div>
             )}
 
-            <div className="relative max-w-2xl mx-auto px-6 py-8 flex flex-col items-center">
+            <div className="relative max-w-2xl mx-auto px-4 sm:px-6 pb-8 safe-top-page flex flex-col items-center">
 
                 {/* MINIMALIST DASHBOARD LAYOUT */}
-                <div className="w-full flex flex-col gap-6 animate-fade-in-up">
+                <div className="w-full flex flex-col gap-5 sm:gap-6 animate-fade-in-up">
 
-                    <section className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-3xl p-6 relative group shadow-sm">
+                    <section className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-3xl p-5 sm:p-6 relative group shadow-sm">
 
-                        <div className="flex items-center gap-4 md:gap-6 relative z-10">
+                        <div className="flex items-center gap-3 sm:gap-4 md:gap-6 relative z-10">
                             <img
                                 src="/logo2.png"
                                 alt="سكينة"
-                                className="h-16 md:h-24 w-auto drop-shadow-lg"
+                                className="h-14 sm:h-16 md:h-24 w-auto shrink-0 drop-shadow-lg"
                             />
-                            <div className="text-right">
-                                <h1 className="font-arabic font-black text-2xl md:text-4xl text-[var(--color-text-primary)] leading-tight">سكينة</h1>
-                                <p className="font-arabic text-sm md:text-lg text-[var(--color-text-secondary)] opacity-70">طمأنينة وخشوع</p>
+                            <div className="text-right min-w-0 flex-1">
+                                <h1 className="font-arabic font-black text-2xl md:text-4xl text-[var(--color-text-primary)] leading-tight truncate">سكينة</h1>
+                                <p className="font-arabic text-sm md:text-lg text-[var(--color-text-secondary)] opacity-70 truncate">طمأنينة وخشوع</p>
                             </div>
-                            <div className="mr-auto text-3xl md:text-5xl text-[var(--color-highlight)]/20 font-arabic select-none">﷽</div>
+                            <div className="mr-auto shrink-0 text-2xl sm:text-3xl md:text-5xl text-[var(--color-highlight)]/20 font-arabic select-none">﷽</div>
                         </div>
 
 

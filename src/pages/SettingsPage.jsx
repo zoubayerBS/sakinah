@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     Moon,
     Sun,
@@ -12,23 +12,42 @@ import {
     Download,
     Globe,
     Bell,
-    Sunset
+    Sunset,
+    Calendar
 } from 'lucide-react';
 import { ThemeToggle } from '../components/ThemeToggle.jsx';
 import { useAudio } from '../context/AudioContext.jsx';
 import { usePWAInstall } from '../hooks/usePWAInstall.js';
+import {
+    getHijriAdjustment,
+    getHijriDateParts,
+    loadHijriAdjustment,
+    saveHijriAdjustment
+} from '../utils/hijri-utils.js';
 
 export const SettingsPage = ({ theme, toggleTheme, setTheme, onBack, autoNightMode, setAutoNightMode }) => {
     const { sleepTimer, setSleepTimer, sleepTimerRemaining } = useAudio();
     const { isInstallable, promptInstall } = usePWAInstall();
+    const [hijriAdjustment, setHijriAdjustment] = useState(() => getHijriAdjustment());
+
+    useEffect(() => {
+        loadHijriAdjustment().then(setHijriAdjustment);
+    }, []);
+
+    const handleHijriAdjustmentChange = async (value) => {
+        const saved = await saveHijriAdjustment(value);
+        setHijriAdjustment(saved);
+    };
+
+    const hijriPreview = getHijriDateParts(hijriAdjustment);
 
     const handleSleepTimer = (minutes) => {
         setSleepTimer(minutes);
     };
     return (
-        <div className="min-h-screen bg-[var(--color-bg-primary)] pb-24 animate-fade-in">
+        <div className="min-h-[100dvh] bg-[var(--color-bg-primary)] pb-16 animate-fade-in">
             {/* Header */}
-            <header className="sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] px-6 py-4 shadow-[var(--shadow-sm)]">
+            <header className="sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] px-4 sm:px-6 pb-4 safe-top-header shadow-[var(--shadow-sm)]">
                 <div className="max-w-[1200px] mx-auto flex items-center justify-between" dir="rtl">
                     <div className="flex items-center gap-4">
                         <button
@@ -45,7 +64,7 @@ export const SettingsPage = ({ theme, toggleTheme, setTheme, onBack, autoNightMo
                 </div>
             </header>
 
-            <div className="max-w-[600px] mx-auto px-6 py-8 space-y-6">
+            <div className="max-w-[600px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
 
                 {/* Appearance Section */}
                 <section className="space-y-4">
@@ -172,11 +191,38 @@ export const SettingsPage = ({ theme, toggleTheme, setTheme, onBack, autoNightMo
                                 <p className="font-arabic text-xs text-[var(--color-text-tertiary)]">العربية</p>
                             </div>
                         </div>
-                        <div className="p-4 flex items-center justify-between">
+                        <div className="p-4 flex items-center justify-between border-b border-[var(--color-border)]">
                             <Bell size={20} className="text-[var(--color-text-tertiary)]" />
                             <div className="text-right">
                                 <h3 className="font-arabic font-bold text-[var(--color-text-primary)]">التنبيهات</h3>
                                 <p className="font-arabic text-xs text-[var(--color-text-tertiary)]">مفعلة</p>
+                            </div>
+                        </div>
+                        <div className="p-4 space-y-3" dir="rtl">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <Calendar size={20} className="text-[var(--color-text-tertiary)]" />
+                                    <div>
+                                        <h3 className="font-arabic font-bold text-[var(--color-text-primary)]">تعديل التاريخ الهجري</h3>
+                                        <p className="font-arabic text-xs text-[var(--color-text-tertiary)]">
+                                            {hijriPreview.day} {hijriPreview.month} {hijriPreview.year}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                                {[-2, -1, 0, 1, 2].map((offset) => (
+                                    <button
+                                        key={offset}
+                                        onClick={() => handleHijriAdjustmentChange(offset)}
+                                        className={`px-3 py-1.5 rounded-full text-xs font-bold font-ui transition-colors ${hijriAdjustment === offset
+                                            ? 'bg-[var(--color-accent)] text-white'
+                                            : 'bg-[var(--color-bg-tertiary)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-primary)]'
+                                            }`}
+                                    >
+                                        {offset === 0 ? '0 (تلقائي)' : offset > 0 ? `+${offset}` : `${offset}`}
+                                    </button>
+                                ))}
                             </div>
                         </div>
                     </div>

@@ -30,7 +30,7 @@ const AyahDetailPanel = ({
             }}
         >
             <div
-                className={`relative flex flex-col w-full max-w-[600px] max-h-[70vh] rounded-t-[2.5rem] overflow-hidden shadow-2xl animate-slide-up ${isDarkMode ? 'bg-[#1A1A1A] text-white' : 'bg-[#FDFCFA] text-[#2C2C2C]'}`}
+                className={`relative flex flex-col w-full max-w-[600px] max-h-[75dvh] rounded-t-[2.5rem] overflow-hidden shadow-2xl animate-slide-up ${isDarkMode ? 'bg-[#1A1A1A] text-white' : 'bg-[#FDFCFA] text-[#2C2C2C]'}`}
                 onClick={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
                 onTouchMove={(e) => e.stopPropagation()}
@@ -72,7 +72,7 @@ const AyahDetailPanel = ({
 
                 {/* Content Scroll Area */}
                 <div
-                    className="flex-1 min-h-0 overflow-y-auto px-6 pb-12 nav-panel-scroll"
+                    className="flex-1 min-h-0 overflow-y-auto px-5 sm:px-6 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] nav-panel-scroll"
                     style={{ touchAction: 'pan-y', overscrollBehaviorY: 'contain' }}
                 >
                     {verseDetailLoading ? (
@@ -93,7 +93,7 @@ const AyahDetailPanel = ({
 
                             {/* Tafsir Content */}
                             <div className="space-y-4">
-                                <div className="flex items-center justify-between gap-2 mb-2">
+                                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                                     <div className="flex items-center gap-2">
                                         <div className="w-1.5 h-6 rounded-full" style={{ backgroundColor: mode.accent }} />
                                         <h4 className="font-arabic font-bold text-lg">

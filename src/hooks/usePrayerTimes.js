@@ -1,28 +1,57 @@
 import { useState, useEffect } from 'react';
 import { kvService } from '../services/db.js';
+import {
+    HIJRI_ADJUSTMENT_EVENT,
+    getHijriAdjustment,
+    loadHijriAdjustment,
+    normalizeHijriAdjustment,
+    saveHijriAdjustment
+} from '../utils/hijri-utils.js';
 
 /**
  * Custom hook to fetch prayer times from Aladhan API.
- * City is persisted in IndexedDB (Dexie) via kvService.
+ * City and Hijri day adjustment are persisted in IndexedDB (Dexie) via kvService.
  */
-export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisia', initialAdjustment = -1) => {
+export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisia', initialAdjustment = null) => {
     const [city, setCity] = useState(initialCity);
     const [country, setCountry] = useState(initialCountry);
-    const [adjustment, setAdjustment] = useState(initialAdjustment);
+    const [adjustment, setAdjustmentState] = useState(() =>
+        initialAdjustment !== null ? normalizeHijriAdjustment(initialAdjustment) : getHijriAdjustment()
+    );
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [initialized, setInitialized] = useState(false);
 
-    // Load saved city from Dexie on mount
+    // Load saved city and Hijri adjustment from Dexie on mount
     useEffect(() => {
-        const loadCity = async () => {
+        const loadPreferences = async () => {
             const savedCity = await kvService.get('user-city');
             if (savedCity) setCity(savedCity);
+
+            if (initialAdjustment === null) {
+                const savedAdjustment = await loadHijriAdjustment();
+                setAdjustmentState(savedAdjustment);
+            }
             setInitialized(true);
         };
-        loadCity();
+        loadPreferences();
+    }, [initialAdjustment]);
+
+    // Sync adjustment across mounted hook instances
+    useEffect(() => {
+        const handleAdjustmentChange = (event) => {
+            setAdjustmentState(normalizeHijriAdjustment(event.detail));
+        };
+        window.addEventListener(HIJRI_ADJUSTMENT_EVENT, handleAdjustmentChange);
+        return () => window.removeEventListener(HIJRI_ADJUSTMENT_EVENT, handleAdjustmentChange);
     }, []);
+
+    const setAdjustment = async (nextValue) => {
+        const normalized = await saveHijriAdjustment(nextValue);
+        setAdjustmentState(normalized);
+        return normalized;
+    };
 
     const fetchPrayerTimes = async (searchAddress) => {
         setLoading(true);

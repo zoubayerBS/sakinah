@@ -49,9 +49,9 @@ export const AdhkarPage = ({ onBack }) => {
     const progressPercent = Math.round((totalComplete / adhkarList.length) * 100);
 
     return (
-        <div className="min-h-screen bg-[var(--color-bg-primary)] pb-24 animate-fade-in" dir="rtl">
+        <div className="min-h-[100dvh] bg-[var(--color-bg-primary)] pb-16 animate-fade-in" dir="rtl">
             {/* Header */}
-            <header className="sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] px-6 py-4 shadow-[var(--shadow-sm)]">
+            <header className="sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] px-4 sm:px-6 pb-4 safe-top-header shadow-[var(--shadow-sm)]">
                 <div className="max-w-[600px] mx-auto flex items-center justify-between">
                     <div className="flex items-center gap-4">
                         <button
@@ -66,7 +66,7 @@ export const AdhkarPage = ({ onBack }) => {
                 </div>
             </header>
 
-            <div className="max-w-[600px] mx-auto px-6 py-6 space-y-6">
+            <div className="max-w-[600px] mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5 sm:space-y-6">
                 {/* Tab Switcher */}
                 <div className="flex bg-[var(--color-bg-secondary)] rounded-2xl p-1.5 border border-[var(--color-border)]">
                     <button
@@ -98,21 +98,21 @@ export const AdhkarPage = ({ onBack }) => {
                 {/* Current Dhikr Card */}
                 {currentDhikr && (
                     <div
-                        className="relative bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-3xl p-8 shadow-lg cursor-pointer select-none active:scale-[0.98] transition-transform"
+                        className="relative bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-3xl p-5 sm:p-8 shadow-lg cursor-pointer select-none active:scale-[0.98] transition-transform"
                         onClick={handleTap}
                     >
                         {/* Dhikr Number */}
-                        <div className="flex items-center justify-between mb-6">
-                            <span className="font-ui font-black text-xs text-[var(--color-text-tertiary)]">
+                        <div className="flex items-center justify-between gap-2 mb-5 sm:mb-6">
+                            <span className="font-ui font-black text-xs text-[var(--color-text-tertiary)] shrink-0">
                                 {currentIndex + 1}/{adhkarList.length}
                             </span>
-                            <span className="font-arabic text-xs text-[var(--color-accent)] font-bold">
+                            <span className="font-arabic text-xs text-[var(--color-accent)] font-bold text-left truncate">
                                 {currentDhikr.ref}
                             </span>
                         </div>
 
                         {/* Dhikr Text */}
-                        <p className="font-arabic font-bold text-2xl leading-loose text-[var(--color-text-primary)] text-center mb-8">
+                        <p className="font-arabic font-bold text-xl sm:text-2xl leading-loose text-[var(--color-text-primary)] text-center mb-6 sm:mb-8">
                             {currentDhikr.text}
                         </p>
 

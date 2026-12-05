@@ -116,7 +116,7 @@ const MushafNavPanel = ({
             style={{ touchAction: 'pan-y', overscrollBehaviorY: 'contain' }}
         >
             <div
-                className="relative flex flex-col w-full max-w-[500px] h-[85vh] rounded-t-[2.5rem] overflow-hidden shadow-2xl animate-slide-up bg-[var(--color-bg-primary)] text-[var(--color-text-primary)]"
+                className="relative flex flex-col w-full max-w-[500px] h-[85dvh] rounded-t-[2.5rem] overflow-hidden shadow-2xl animate-slide-up bg-[var(--color-bg-primary)] text-[var(--color-text-primary)]"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Panel Header */}
@@ -133,7 +133,7 @@ const MushafNavPanel = ({
                 </div>
 
                 {/* Tab Buttons */}
-                <div className="flex px-4 gap-1.5 pb-3">
+                <div className="flex overflow-x-auto nav-panel-scroll px-3 sm:px-4 gap-1 sm:gap-1.5 pb-3">
                     {[
                         { id: 'surah', label: 'السور', icon: BookOpen },
                         { id: 'juz', label: 'الأجزاء', icon: Layers },
@@ -144,12 +144,12 @@ const MushafNavPanel = ({
                         <button
                             key={tab.id}
                             onClick={() => setNavTab(tab.id)}
-                            className={`flex-1 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-[12px] font-bold font-arabic transition-all active:scale-95 border ${navTab === tab.id
+                            className={`flex-1 shrink-0 flex items-center justify-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-2.5 rounded-xl text-[11px] sm:text-[12px] font-bold font-arabic whitespace-nowrap transition-all active:scale-95 border ${navTab === tab.id
                                 ? 'bg-[var(--color-accent)] text-white border-transparent shadow-lg'
                                 : 'bg-[var(--color-bg-tertiary)] border-[var(--color-border)] opacity-60 hover:opacity-100'
                                 }`}
                         >
-                            <tab.icon size={14} />
+                            <tab.icon size={14} className="shrink-0" />
                             {tab.label}
                         </button>
                     ))}
@@ -178,7 +178,7 @@ const MushafNavPanel = ({
                 )}
 
                 {/* Panel Content */}
-                <div className="flex-1 overflow-y-auto nav-panel-scroll px-1 pb-10 bg-[var(--color-bg-primary)]">
+                <div className="flex-1 overflow-y-auto nav-panel-scroll px-1 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] bg-[var(--color-bg-primary)]">
 
                     {/* ── SURAH TAB ── */}
                     {navTab === 'surah' && (

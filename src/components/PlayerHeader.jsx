@@ -11,31 +11,31 @@ export const PlayerHeader = ({
     onTogglePlaylist
 }) => {
     return (
-        <header className="sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] px-6 py-4 shadow-[var(--shadow-sm)] transition-colors">
-            <div className="max-w-[1200px] mx-auto flex items-center justify-between gap-4" dir="rtl">
+        <header className="sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] px-3 sm:px-6 pb-3 sm:pb-4 safe-top-header shadow-[var(--shadow-sm)] transition-colors">
+            <div className="max-w-[1200px] mx-auto flex items-center justify-between gap-2 sm:gap-4" dir="rtl">
 
                 {/* Right: Back & Info */}
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2.5 sm:gap-4 min-w-0 flex-1">
                     <button
                         onClick={onBack}
-                        className="w-10 h-10 flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)] border border-[var(--color-border)]
+                        className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)] border border-[var(--color-border)]
                           hover:bg-[var(--color-accent)] hover:text-white transition-all group"
                     >
-                        <ArrowLeft size={20} className="rotate-180 group-hover:scale-110 transition-transform" />
+                        <ArrowLeft size={18} className="rotate-180 group-hover:scale-110 transition-transform" />
                     </button>
 
-                    <div className="flex flex-col items-start">
-                        <h1 className="font-arabic font-bold text-2xl text-[var(--color-text-primary)] leading-none">
+                    <div className="flex flex-col items-start min-w-0">
+                        <h1 className="font-arabic font-bold text-lg sm:text-2xl text-[var(--color-text-primary)] leading-tight truncate max-w-full">
                             {surah.name}
                         </h1>
-                        <span className="font-arabic text-xs text-[var(--color-text-secondary)] mt-1">
+                        <span className="font-arabic text-[11px] sm:text-xs text-[var(--color-text-secondary)] mt-0.5 truncate max-w-full">
                             {surah.verses} آية • {surah.revelation === 'Meccan' ? 'مكية' : 'مدنية'}
                         </span>
                     </div>
                 </div>
 
                 {/* Center: Reciter Info */}
-                <div className="hidden md:flex items-center gap-4">
+                <div className="hidden md:flex items-center gap-4 shrink-0">
                     <button
                         onClick={onChangeReciter}
                         className="flex items-center gap-3 px-6 py-2 bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] rounded-full hover:border-[var(--color-accent)] transition-all group"
@@ -48,28 +48,28 @@ export const PlayerHeader = ({
                 </div>
 
                 {/* Left: Actions */}
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
                     <button
                         onClick={onChangeReciter}
-                        className="md:hidden w-10 h-10 flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] hover:border-[var(--color-accent)]"
+                        className="md:hidden w-9 h-9 flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] hover:border-[var(--color-accent)]"
                     >
-                        <Headphones size={18} className="text-[var(--color-accent)]" />
+                        <Headphones size={17} className="text-[var(--color-accent)]" />
                     </button>
                     <button
                         onClick={onTogglePlaylist}
-                        className="w-10 h-10 flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors group"
+                        className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors group"
                         title="قائمة السور"
                     >
-                        <LayoutList size={18} className="text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)] transition-colors" />
+                        <LayoutList size={17} className="text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)] transition-colors" />
                     </button>
                     <button
                         onClick={onToggleBookmark}
-                        className="w-10 h-10 flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors group"
+                        className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors group"
                     >
-                        <Bookmark size={18} className={`transition-colors ${isBookmarked ? 'fill-[var(--color-accent)] text-[var(--color-accent)]' : 'text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)]'}`} />
+                        <Bookmark size={17} className={`transition-colors ${isBookmarked ? 'fill-[var(--color-accent)] text-[var(--color-accent)]' : 'text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)]'}`} />
                     </button>
-                    <button className="w-10 h-10 flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors group">
-                        <Share2 size={18} className="text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)] transition-colors" />
+                    <button className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors group">
+                        <Share2 size={17} className="text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)] transition-colors" />
                     </button>
                 </div>
             </div>

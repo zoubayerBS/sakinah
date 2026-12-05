@@ -12,7 +12,8 @@ const HifzModeControls = ({ isActive, level, setLevel, onClose, mode }) => {
 
     return (
         <div
-            className="fixed top-32 left-1/2 -translate-x-1/2 z-[700] animate-fade-in"
+            className="fixed left-1/2 -translate-x-1/2 max-w-[calc(100vw-1.5rem)] z-[700] animate-fade-in"
+            style={{ top: 'max(4.75rem, calc(env(safe-area-inset-top) + 4.25rem))' }}
             onClick={(e) => e.stopPropagation()}
         >
             <div

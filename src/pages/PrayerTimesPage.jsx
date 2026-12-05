@@ -2,16 +2,7 @@ import React, { useState, useEffect } from 'react'; // Fix: Ensure useEffect is 
 import { ArrowLeft, Search, MapPin, Calendar, Clock, Sun, Moon, CloudSun, Sunrise, Sunset } from 'lucide-react';
 import { usePrayerTimes } from '../hooks/usePrayerTimes.js';
 import { useCitySuggestions } from '../hooks/useCitySuggestions.js';
-
-// Compute Umm al-Qura Hijri date locally
-const getUmmAlQuraDate = (adjustment = -1) => {
-    const now = new Date();
-    now.setDate(now.getDate() + adjustment);
-    const day = new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn', { day: 'numeric' }).format(now);
-    const month = new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura', { month: 'long' }).format(now);
-    const year = new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn', { year: 'numeric' }).format(now).replace(/\s*هـ$/, '');
-    return { day, month, year };
-};
+import { getHijriDateParts } from '../utils/hijri-utils.js';
 
 const PrayerTimeCard = ({ name, time, icon: Icon, isNext }) => (
     <div className={`p-4 rounded-2xl flex items-center justify-between border transition-all duration-300 ${isNext
@@ -38,7 +29,8 @@ const PrayerTimeCard = ({ name, time, icon: Icon, isNext }) => (
 );
 
 export const PrayerTimesPage = ({ onBack }) => {
-    const { timings, date, meta, loading, error, city, fetchPrayerTimes } = usePrayerTimes();
+    const { timings, date, meta, loading, error, city, adjustment, fetchPrayerTimes } = usePrayerTimes();
+    const hijriDate = getHijriDateParts(adjustment);
     const { suggestions, loading: suggestionsLoading, fetchSuggestions, clearSuggestions } = useCitySuggestions();
     const [searchCity, setSearchCity] = useState('');
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -144,9 +136,9 @@ export const PrayerTimesPage = ({ onBack }) => {
     const nextPrayer = getNextPrayer();
 
     return (
-        <div className="min-h-screen bg-[var(--color-bg-primary)] pb-24 animate-fade-in">
+        <div className="min-h-[100dvh] bg-[var(--color-bg-primary)] pb-16 animate-fade-in">
             {/* Header */}
-            <header className="sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] px-6 py-4 shadow-[var(--shadow-sm)]">
+            <header className="sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] px-4 sm:px-6 pb-4 safe-top-header shadow-[var(--shadow-sm)]">
                 <div className="max-w-[1200px] mx-auto flex items-center justify-between" dir="rtl">
                     <div className="flex items-center gap-4">
                         <button
@@ -163,7 +155,7 @@ export const PrayerTimesPage = ({ onBack }) => {
                 </div>
             </header>
 
-            <div className="max-w-[600px] mx-auto px-6 py-8 space-y-8">
+            <div className="max-w-[600px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
                 {/* Search Bar */}
                 <div className="relative z-[var(--z-dropdown)]">
                     <form onSubmit={handleSearch} className="relative group">
@@ -224,12 +216,12 @@ export const PrayerTimesPage = ({ onBack }) => {
                                 <MapPin size={18} />
                                 <h2 className="font-ui font-bold text-lg">{city}</h2>
                             </div>
-                            <div className="flex items-center justify-center gap-6 text-sm text-[var(--color-text-tertiary)]">
+                            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-sm text-[var(--color-text-tertiary)]">
                                 <div className="flex items-center gap-2">
                                     <Calendar size={16} />
-                                    <span className="font-ui">{getUmmAlQuraDate().day} {getUmmAlQuraDate().month} {getUmmAlQuraDate().year}</span>
+                                    <span className="font-ui">{hijriDate.day} {hijriDate.month} {hijriDate.year}</span>
                                 </div>
-                                <div className="w-px h-4 bg-[var(--color-border)]"></div>
+                                <div className="hidden sm:block w-px h-4 bg-[var(--color-border)]"></div>
                                 <span className="font-ui">{date.gregorian?.date}</span>
                             </div>
                         </div>
