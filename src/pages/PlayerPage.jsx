@@ -7,6 +7,15 @@ import { useAudio } from '../context/AudioContext.jsx';
 import { quranAPI } from '../services/quran-api.js';
 import { saveLastRead, isBookmarked, toggleBookmark, getAudioState, getReciter } from '../utils/storage-utils.js';
 
+const DEFAULT_SURAH = {
+    number: 1,
+    name: 'سورة الفاتحة',
+    transliteration: 'Al-Fatihah',
+    translation: 'The Opener',
+    verses: 7,
+    revelation: 'Meccan'
+};
+
 export function PlayerPage({ surah, onBack }) {
     // 1. Context & State
     const {
@@ -15,7 +24,7 @@ export function PlayerPage({ surah, onBack }) {
         surahs, activeSurah, playFullSurah
     } = useAudio();
 
-    const [currentSurah, setCurrentSurah] = useState(surah || activeSurah);
+    const [currentSurah, setCurrentSurah] = useState(() => surah || activeSurah || surahs[0] || DEFAULT_SURAH);
 
     const [error, setError] = useState(null);
     const [isAudioLoading, setIsAudioLoading] = useState(false);
@@ -180,32 +189,31 @@ export function PlayerPage({ surah, onBack }) {
 
     // Lock page scrolling while on the player (full-screen layout)
     useEffect(() => {
-        const { style } = document.body;
-        const prev = {
-            overflow: style.overflow,
-            position: style.position,
-            top: style.top,
-            left: style.left,
-            right: style.right,
-            width: style.width,
-            height: style.height,
-        };
-        style.overflow = 'hidden';
-        style.position = 'fixed';
-        style.top = '0';
-        style.left = '0';
-        style.right = '0';
-        style.width = '100%';
-        style.height = '100%';
+        const htmlStyle = document.documentElement.style;
+        const bodyStyle = document.body.style;
+        const prevHtmlOverflow = htmlStyle.overflow;
+        const prevHtmlOverscroll = htmlStyle.overscrollBehavior;
+        const prevBodyOverflow = bodyStyle.overflow;
+        const prevBodyOverscroll = bodyStyle.overscrollBehavior;
+
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        htmlStyle.overflow = 'hidden';
+        htmlStyle.overscrollBehavior = 'none';
+        bodyStyle.overflow = 'hidden';
+        bodyStyle.overscrollBehavior = 'none';
+
         return () => {
-            Object.assign(style, prev);
+            htmlStyle.overflow = prevHtmlOverflow;
+            htmlStyle.overscrollBehavior = prevHtmlOverscroll;
+            bodyStyle.overflow = prevBodyOverflow;
+            bodyStyle.overscrollBehavior = prevBodyOverscroll;
         };
     }, []);
 
     return (
         // fixed inset-0 instead of h-screen: 100vh is shorter than the real screen
         // in an iOS PWA, which left a white band at the bottom.
-        <div className="fixed inset-0 overflow-hidden bg-[var(--color-bg-primary)] flex flex-col">
+        <div className="fixed inset-0 overflow-hidden overscroll-none bg-[var(--color-bg-primary)] flex flex-col">
 
             <PlayerHeader
                 surah={currentSurah}

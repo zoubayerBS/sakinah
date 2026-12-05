@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Settings, Clock, BookOpen, Heart } from 'lucide-react';
+import { Home, Settings, Clock, BookOpen, Heart, Headphones } from 'lucide-react';
 import { tapLight } from '../utils/haptics.js';
 
 export const NavigationBar = ({ currentPage, onNavigate }) => {
@@ -7,6 +7,7 @@ export const NavigationBar = ({ currentPage, onNavigate }) => {
         { id: 'home', icon: Home, label: 'الرئيسية' },
         { id: 'prayer', icon: Clock, label: 'الصلاة' },
         { id: 'mushaf', icon: BookOpen, label: 'المصحف' },
+        { id: 'reading', icon: Headphones, label: 'التلاوة' },
         { id: 'adhkar', icon: Heart, label: 'الأذكار' },
         { id: 'settings', icon: Settings, label: 'إعدادات' }
     ];
@@ -31,7 +32,7 @@ export const NavigationBar = ({ currentPage, onNavigate }) => {
                                 onNavigate(item.id);
                             }}
                             className={`
-                                relative flex flex-col items-center gap-0.5 py-2 px-2 rounded-2xl transition-all duration-300 flex-1 min-w-0
+                                relative flex flex-col items-center gap-0.5 py-2 px-1 rounded-2xl transition-all duration-300 flex-1 min-w-0
                                 ${isActive
                                     ? 'text-[var(--color-accent)]'
                                     : 'text-[var(--color-text-tertiary)] hover:text-[var(--color-accent)] active:scale-90'

@@ -94,7 +94,11 @@ const AppContent = () => {
     };
 
     const handleNavigate = (page) => {
+        if (page !== 'reading') {
+            setSelectedSurah(null);
+        }
         setCurrentPage(page);
+        window.scrollTo({ top: 0, behavior: 'instant' });
     };
 
     const handleSurahSelect = (surah) => {
@@ -142,7 +146,7 @@ const AppContent = () => {
 
                 {/* Other pages would go here */}
 
-                {currentPage === 'reading' && selectedSurah && (
+                {currentPage === 'reading' && (
                     <PlayerPage
                         surah={selectedSurah}
                         onBack={() => handleNavigate('home')}
@@ -193,7 +197,7 @@ const AppContent = () => {
 
             {/* PERSISTENT MINI PLAYER - Show on all pages except full reading view */}
             {currentPage !== 'reading' && (
-                <MiniPlayer onOpen={() => setCurrentPage('reading')} />
+                <MiniPlayer onOpen={() => handleNavigate('reading')} />
             )}
 
             <DBStatusToast />
