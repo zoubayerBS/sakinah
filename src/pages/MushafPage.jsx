@@ -27,6 +27,12 @@ const JUZ_PAGES = [
     { juz: 28, page: 542 }, { juz: 29, page: 562 }, { juz: 30, page: 582 },
 ];
 
+const JUZ_ORDINALS_AR = [
+    'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر',
+    'الحادي عشر', 'الثاني عشر', 'الثالث عشر', 'الرابع عشر', 'الخامس عشر', 'السادس عشر', 'السابع عشر', 'الثامن عشر', 'التاسع عشر', 'العشرون',
+    'الحادي والعشرون', 'الثاني والعشرون', 'الثالث والعشرون', 'الرابع والعشرون', 'الخامس والعشرون', 'السادس والعشرون', 'السابع والعشرون', 'الثامن والعشرون', 'التاسع والعشرون', 'الثلاثون',
+];
+
 // Surah names for navigation
 const SURAH_NAMES = [
     'الفاتحة', 'البقرة', 'آل عمران', 'النساء', 'المائدة', 'الأنعام', 'الأعراف', 'الأنفال',
@@ -744,7 +750,7 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                                         </span>
                                         <div className="sakina-mushaf-page-meta__juz font-arabic" style={{ color: mode.text }}>
                                             <span>الجزء</span>
-                                            <strong>{toArabicIndicDigits(pageInfo.juz)}</strong>
+                                            <strong>{JUZ_ORDINALS_AR[pageInfo.juz - 1] || toArabicIndicDigits(pageInfo.juz)}</strong>
                                         </div>
                                     </div>
                                 )}
