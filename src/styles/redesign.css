@@ -326,7 +326,7 @@ textarea:focus-visible {
 }
 
 .sakina-mushaf-page-meta__juz strong {
-  color: var(--color-accent);
+  color: inherit;
   font-family: inherit;
   font-size: 1.05rem;
   font-weight: 600;
