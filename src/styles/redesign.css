@@ -296,14 +296,15 @@ textarea:focus-visible {
   margin: 0 auto 0.5rem;
   padding: 0.25rem 0.25rem 0.45rem;
   display: flex;
+  direction: ltr;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-highlight) 38%, var(--color-border));
 }
 
 .sakina-mushaf-page-meta__surah {
   max-width: min(70%, 24rem);
+  direction: rtl;
   overflow: hidden;
   color: var(--color-accent);
   font-size: clamp(2rem, 5vw, 2.75rem);
@@ -314,6 +315,7 @@ textarea:focus-visible {
 
 .sakina-mushaf-page-meta__juz {
   display: flex;
+  direction: rtl;
   align-items: center;
   gap: 0.45rem;
   min-width: 0;
