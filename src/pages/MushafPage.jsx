@@ -1219,8 +1219,8 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                         )) * var(--mushaf-scale, 1)
                     );
                 }
-                /* Responsive surah title: was a fixed 64px, far too large on phones */
-                .mushaf-page .surah-title {
+                /* Keep inline Quran surah titles responsive without shrinking page metadata. */
+                .mushaf-page .surah-title:not(.sakina-mushaf-page-meta__surah) {
                     font-size: clamp(26px, 6vw, 40px);
                     color: currentColor;
                 }
