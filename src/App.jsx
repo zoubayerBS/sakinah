@@ -141,7 +141,7 @@ const AppContent = () => {
     };
 
     return (
-        <div className="min-h-screen transition-colors duration-300 bg-[var(--color-bg-primary)]">
+        <div className="app-shell min-h-screen transition-colors duration-300 bg-[var(--color-bg-primary)]">
             {/* Onboarding */}
             {showOnboarding && (
                 <OnboardingPage onComplete={handleOnboardingComplete} />

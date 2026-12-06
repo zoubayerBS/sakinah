@@ -11,13 +11,13 @@ export const ThemeToggle = ({ theme, onToggle, className = "" }) => {
             <div className="relative w-full h-full flex items-center justify-center">
                 {/* Sun Icon (Visible in Light Mode) */}
                 <Sun
-                    className={`absolute transition-all duration-700 ${theme === 'light' ? 'rotate-0 opacity-100 scale-100' : 'rotate-90 opacity-0 scale-50'} text-[#FA8112]`}
+                    className={`absolute transition-all duration-700 ${theme === 'light' ? 'rotate-0 opacity-100 scale-100' : 'rotate-90 opacity-0 scale-50'} text-[var(--color-highlight)]`}
                     size={20}
                 />
 
                 {/* Moon Icon (Visible in Dark Mode) */}
                 <Moon
-                    className={`absolute transition-all duration-700 ${theme === 'dark' ? 'rotate-0 opacity-100 scale-100' : '-rotate-90 opacity-0 scale-50'} text-[#FA8112]`}
+                    className={`absolute transition-all duration-700 ${theme === 'dark' ? 'rotate-0 opacity-100 scale-100' : '-rotate-90 opacity-0 scale-50'} text-[var(--color-highlight)]`}
                     size={20}
                 />
 

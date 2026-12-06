@@ -13,7 +13,7 @@ export const MiniPlayer = ({ onOpen }) => {
     if (!activeSurah) return null;
 
     return (
-        <div className="fixed safe-bottom-floating left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-lg z-[400] animate-slide-up">
+        <div className="sakina-mini-player fixed safe-bottom-floating left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-lg z-[400] animate-slide-up">
             <div className="absolute inset-x-4 -bottom-4 h-8 bg-black/10 blur-2xl rounded-full -z-10"></div>
             <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-[2rem] sm:rounded-[2.5rem] shadow-[0_20px_60px_rgba(0,0,0,0.2)] overflow-hidden relative group">
                 {/* Progress Bar background */}

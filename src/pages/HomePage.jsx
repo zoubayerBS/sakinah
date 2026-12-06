@@ -185,7 +185,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
     return (
         <div
             ref={scrollContainerRef}
-            className="min-h-[100dvh] pb-16 relative overflow-x-clip mesh-bg"
+            className="sakina-page sakina-home min-h-[100dvh] pb-16 relative overflow-x-clip mesh-bg"
             onTouchStart={handleTouchStart}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
@@ -208,10 +208,10 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                 </div>
             )}
 
-            <div className="relative max-w-2xl mx-auto px-4 sm:px-6 pb-8 safe-top-page flex flex-col gap-4 sm:gap-5 animate-fade-in-up">
+            <div className="sakina-home__content relative max-w-2xl mx-auto px-4 sm:px-6 pb-8 safe-top-page flex flex-col gap-4 sm:gap-5 animate-fade-in-up">
 
                 {/* ─── 1. COMPACT TOP HEADER BAR ─── */}
-                <header className="flex items-center justify-between gap-3 px-1">
+                <header className="sakina-home__brandbar flex items-center justify-between gap-3 px-1">
                     <div className="flex items-center gap-3 min-w-0">
                         <img
                             src="/logo2.png"
@@ -247,7 +247,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                 {/* ─── 2. NEXT PRAYER LIVE BANNER (FULL WIDTH) ─── */}
                 <button
                     onClick={() => { tapLight(); onNavigate('prayer'); }}
-                    className="w-full bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) rounded-3xl p-4 sm:p-5 shadow-sm transition-all text-right active:scale-[0.99] group"
+                    className="sakina-home__prayer-card w-full bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) rounded-3xl p-4 sm:p-5 shadow-sm transition-all text-right active:scale-[0.99] group"
                 >
                     <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
@@ -292,12 +292,12 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                 <RamadanWidget prayerTimes={prayerTimes} />
 
                 {/* ─── 3. ASYMMETRIC 2-COLUMN BENTO GRID ─── */}
-                <div className="grid grid-cols-2 gap-3.5 sm:gap-4">
+                <div className="sakina-home__bento grid grid-cols-2 gap-3.5 sm:gap-4">
 
                     {/* Primary Tall Bento Tile: Mushaf (Right in RTL) */}
                     <button
                         onClick={() => { tapLight(); onNavigate('mushaf'); }}
-                        className="row-span-2 relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-(--color-text-primary) text-(--color-bg-primary) shadow-md hover:opacity-95 active:scale-[0.98] transition-all flex flex-col justify-between text-right min-h-[210px] sm:min-h-[230px]"
+                        className="sakina-home__mushaf-card row-span-2 relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-(--color-text-primary) text-(--color-bg-primary) shadow-md hover:opacity-95 active:scale-[0.98] transition-all flex flex-col justify-between text-right min-h-[210px] sm:min-h-[230px]"
                     >
                         <div className="absolute -bottom-6 -left-6 w-28 h-28 rounded-full bg-(--color-accent)/25 blur-2xl pointer-events-none" />
 
@@ -330,7 +330,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                     {/* Top-Left Stacked Tile: Khitma */}
                     <button
                         onClick={() => { tapLight(); onNavigate('khitma'); }}
-                        className="rounded-3xl p-4 bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) shadow-sm active:scale-[0.98] transition-all flex flex-col justify-between text-right min-h-[100px]"
+                        className="sakina-home__quick-card rounded-3xl p-4 bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) shadow-sm active:scale-[0.98] transition-all flex flex-col justify-between text-right min-h-[100px]"
                     >
                         <div className="flex items-center justify-between gap-2 w-full">
                             <div className="w-8 h-8 rounded-xl bg-(--color-accent)/10 text-(--color-accent) flex items-center justify-center shrink-0">
@@ -367,7 +367,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                     {/* Bottom-Left Stacked Tile: Adhkar */}
                     <button
                         onClick={() => { tapLight(); onNavigate('adhkar'); }}
-                        className="rounded-3xl p-4 bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) shadow-sm active:scale-[0.98] transition-all flex flex-col justify-between text-right min-h-[100px]"
+                        className="sakina-home__quick-card rounded-3xl p-4 bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) shadow-sm active:scale-[0.98] transition-all flex flex-col justify-between text-right min-h-[100px]"
                     >
                         <div className="flex items-center justify-between gap-2 w-full">
                             <div className="w-8 h-8 rounded-xl bg-(--color-highlight)/12 text-(--color-highlight) flex items-center justify-center shrink-0">
@@ -399,7 +399,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                 />
 
                 {/* ─── 5. DAILY AYAH BENTO CARD ─── */}
-                <div className="bg-(--color-bg-secondary) border border-(--color-border) rounded-3xl overflow-hidden shadow-sm">
+                <div className="sakina-home__ayah-card bg-(--color-bg-secondary) border border-(--color-border) rounded-3xl overflow-hidden shadow-sm">
                     <DailyAyah />
                 </div>
 

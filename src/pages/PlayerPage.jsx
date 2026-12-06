@@ -245,7 +245,7 @@ export function PlayerPage({ surah, onBack }) {
     return (
         // fixed inset-0 instead of h-screen: 100vh is shorter than the real screen
         // in an iOS PWA, which left a white band at the bottom.
-        <div className="fixed inset-0 overflow-hidden overscroll-none bg-[var(--color-bg-primary)] flex flex-col">
+        <div className="sakina-reader fixed inset-0 overflow-hidden overscroll-none bg-[var(--color-bg-primary)] flex flex-col">
 
             <PlayerHeader
                 surah={currentSurah}

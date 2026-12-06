@@ -49,9 +49,9 @@ export const AdhkarPage = ({ onBack }) => {
     const progressPercent = Math.round((totalComplete / adhkarList.length) * 100);
 
     return (
-        <div className="min-h-[100dvh] bg-[var(--color-bg-primary)] pb-16 animate-fade-in" dir="rtl">
+        <div className="sakina-page sakina-adhkar min-h-[100dvh] bg-[var(--color-bg-primary)] pb-16 animate-fade-in" dir="rtl">
             {/* Header */}
-            <header className="sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] px-4 sm:px-6 pb-4 safe-top-header shadow-[var(--shadow-sm)]">
+            <header className="sakina-page-header sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] px-4 sm:px-6 pb-4 safe-top-header shadow-[var(--shadow-sm)]">
                 <div className="max-w-[600px] mx-auto flex items-center justify-between">
                     <div className="flex items-center gap-4">
                         <button
@@ -66,7 +66,7 @@ export const AdhkarPage = ({ onBack }) => {
                 </div>
             </header>
 
-            <div className="max-w-[600px] mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5 sm:space-y-6">
+            <div className="sakina-page-content max-w-[600px] mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5 sm:space-y-6">
                 {/* Tab Switcher */}
                 <div className="flex bg-[var(--color-bg-secondary)] rounded-2xl p-1.5 border border-[var(--color-border)]">
                     <button

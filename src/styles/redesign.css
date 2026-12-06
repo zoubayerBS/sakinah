@@ -1,0 +1,320 @@
+/* Sakina visual refresh: warm paper, deep garden green, and restrained brass. */
+:root {
+  color-scheme: light;
+  --sakina-ink: #17332A;
+  --sakina-green: #24634D;
+  --sakina-green-deep: #153B30;
+  --sakina-brass: #C3974C;
+  --sakina-paper: #F6F5EF;
+  --sakina-line: #E0E6DE;
+  --sakina-card-shadow: 0 12px 32px rgba(23, 51, 42, 0.055);
+}
+
+[data-theme="dark"],
+[data-theme="royal"] {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-bg-primary);
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-bg-primary);
+  font-feature-settings: "ss01" on;
+}
+
+button {
+  -webkit-appearance: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-accent) 42%, transparent);
+  outline-offset: 3px;
+}
+
+.app-shell {
+  background-image:
+    radial-gradient(ellipse at 50% -15%, color-mix(in srgb, var(--color-accent) 6%, transparent), transparent 55%);
+}
+
+/* Home dashboard */
+.sakina-home {
+  background:
+    radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 50%),
+    var(--color-bg-primary);
+}
+
+.sakina-home__content {
+  max-width: 740px;
+  gap: 1.125rem;
+}
+
+.sakina-home__brandbar {
+  padding: 0.35rem 0.2rem 0.55rem;
+}
+
+.sakina-home__brandbar img {
+  height: 3.1rem;
+  filter: drop-shadow(0 5px 8px rgba(23, 51, 42, 0.1));
+}
+
+.sakina-home__brandbar > button {
+  min-height: 2.5rem;
+  padding-inline: 0.9rem;
+  border-radius: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.sakina-home__prayer-card {
+  min-height: 102px;
+  padding: 1.15rem 1.25rem;
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  border-radius: 1.65rem;
+  background: linear-gradient(125deg, var(--sakina-green-deep), #28664f 68%, #34765c);
+  color: #fff;
+  box-shadow: 0 16px 36px rgba(21, 59, 48, 0.18);
+}
+
+.sakina-home__prayer-card:hover {
+  border-color: color-mix(in srgb, var(--sakina-brass) 70%, white);
+  box-shadow: 0 20px 42px rgba(21, 59, 48, 0.23);
+  transform: translateY(-1px);
+}
+
+.sakina-home__prayer-card p,
+.sakina-home__prayer-card div,
+.sakina-home__prayer-card span {
+  color: #fff !important;
+}
+
+.sakina-home__prayer-card > div > div:first-child > div:last-child > div:first-child {
+  opacity: 0.72;
+  background: none;
+}
+
+.sakina-home__prayer-card > div > div:first-child > div:first-child {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.sakina-home__prayer-card > div > div:first-child > div:first-child svg {
+  color: var(--sakina-brass);
+}
+
+.sakina-home__prayer-card > div > div:last-child span {
+  color: #F6D99F !important;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.sakina-home__bento {
+  gap: 0.8rem;
+}
+
+.sakina-home__mushaf-card {
+  min-height: 238px;
+  background: linear-gradient(150deg, #183d31, #102b23) !important;
+  box-shadow: 0 16px 36px rgba(18, 50, 39, 0.16);
+}
+
+.sakina-home__quick-card,
+.sakina-home__ayah-card,
+.sakina-quick-surahs {
+  border-radius: 1.5rem;
+  box-shadow: var(--sakina-card-shadow);
+}
+
+.sakina-home__quick-card {
+  min-height: 112px;
+  border-color: var(--color-border);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.sakina-home__quick-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+  box-shadow: var(--shadow-md);
+}
+
+.sakina-home__ayah-card {
+  border-color: var(--color-border);
+}
+
+.sakina-daily-ayah > div > div > p {
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  line-height: 2.05;
+}
+
+/* Shared page headers and content widths */
+.sakina-page-header {
+  background: color-mix(in srgb, var(--color-bg-primary) 88%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--color-border) 75%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: none;
+}
+
+.sakina-page-header > div {
+  max-width: 900px;
+  min-height: 3.4rem;
+}
+
+.sakina-page-header h1 {
+  letter-spacing: -0.025em;
+}
+
+.sakina-page-header button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.sakina-page-content {
+  max-width: 760px;
+  padding-top: clamp(1.4rem, 4vw, 2.5rem);
+  padding-bottom: 2rem;
+}
+
+.sakina-page-content [class~="rounded-3xl"] {
+  border-radius: 1.55rem;
+  box-shadow: var(--sakina-card-shadow);
+}
+
+.sakina-settings .sakina-page-content > section > div {
+  border-radius: 1.45rem;
+  box-shadow: var(--sakina-card-shadow);
+}
+
+.sakina-page-content input[type="text"],
+.sakina-onboarding input {
+  min-height: 3.25rem;
+  border-radius: 1rem;
+}
+
+.sakina-page-content button,
+.sakina-onboarding button {
+  transition-property: background-color, color, border-color, box-shadow, transform, opacity;
+  transition-duration: 180ms;
+}
+
+.sakina-page-content button:active,
+.sakina-onboarding button:active {
+  transform: scale(0.985);
+}
+
+/* Daily dhikr and khitma reading surfaces */
+.sakina-adhkar .sakina-page-content > div:first-child,
+.sakina-adhkar .sakina-page-content > div:nth-child(3) {
+  box-shadow: var(--sakina-card-shadow);
+}
+
+.sakina-khitma .sakina-page-content > div > div[class~="rounded-3xl"] {
+  box-shadow: var(--sakina-card-shadow);
+}
+
+/* Persistent navigation and audio controls */
+.sakina-navigation {
+  max-width: 480px;
+  padding: 0.45rem;
+  border-radius: 1.55rem;
+  border-color: color-mix(in srgb, var(--color-border) 82%, var(--color-accent));
+  background: color-mix(in srgb, var(--color-bg-secondary) 88%, transparent);
+  box-shadow: 0 16px 44px rgba(20, 42, 33, 0.16);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.sakina-navigation button[aria-current="page"] {
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--color-accent) 9%, var(--color-bg-secondary));
+}
+
+.sakina-navigation button[aria-current="page"] span {
+  opacity: 1;
+}
+
+.sakina-navigation button > span {
+  font-size: 10px;
+}
+
+.sakina-mini-player > div:nth-child(2) {
+  border-radius: 1.55rem;
+  border-color: color-mix(in srgb, var(--color-accent) 26%, var(--color-border));
+  box-shadow: 0 18px 46px rgba(20, 42, 33, 0.2);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.sakina-mini-player button[aria-label] {
+  border-radius: 1rem;
+}
+
+/* Audio full screen and first-run flow */
+.sakina-reader {
+  background-image:
+    radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 55%);
+}
+
+.sakina-onboarding {
+  background:
+    radial-gradient(ellipse at 15% 10%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 35%),
+    radial-gradient(ellipse at 90% 85%, color-mix(in srgb, var(--color-highlight) 12%, transparent), transparent 35%),
+    var(--color-bg-primary);
+}
+
+.sakina-onboarding__content {
+  padding: clamp(1.4rem, 5vw, 2.25rem);
+  border: 1px solid var(--color-border);
+  border-radius: 2rem;
+  background: color-mix(in srgb, var(--color-bg-secondary) 90%, transparent);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.sakina-onboarding__controls {
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--color-bg-secondary) 88%, transparent);
+}
+
+.sakina-mushaf ::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+@media (min-width: 768px) {
+  .sakina-home__content {
+    max-width: 860px;
+    gap: 1.35rem;
+  }
+
+  .sakina-home__bento {
+    gap: 1rem;
+  }
+
+  .sakina-home__mushaf-card {
+    min-height: 280px;
+  }
+
+  .sakina-page-content {
+    max-width: 820px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

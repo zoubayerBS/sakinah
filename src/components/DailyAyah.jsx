@@ -125,7 +125,7 @@ export const DailyAyah = () => {
     };
 
     return (
-        <div className="p-5 sm:p-6 bg-(--color-bg-secondary)" dir="rtl">
+        <div className="sakina-daily-ayah p-5 sm:p-6 bg-(--color-bg-secondary)" dir="rtl">
             <div className="relative z-10 w-full">
                 <div className="flex items-center gap-2 mb-5 sm:mb-6">
                     <span className="w-1.5 h-6 bg-(--color-accent) rounded-full"></span>

@@ -140,9 +140,9 @@ export const PrayerTimesPage = ({ onBack, prayerTimes }) => {
     const nextPrayer = getNextPrayer();
 
     return (
-        <div className="min-h-[100dvh] bg-[var(--color-bg-primary)] pb-16 animate-fade-in">
+        <div className="sakina-page sakina-prayer min-h-[100dvh] bg-[var(--color-bg-primary)] pb-16 animate-fade-in">
             {/* Header */}
-            <header className="sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] px-4 sm:px-6 pb-4 safe-top-header shadow-[var(--shadow-sm)]">
+            <header className="sakina-page-header sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] px-4 sm:px-6 pb-4 safe-top-header shadow-[var(--shadow-sm)]">
                 <div className="max-w-[1200px] mx-auto flex items-center justify-between" dir="rtl">
                     <div className="flex items-center gap-4">
                         <button
@@ -159,7 +159,7 @@ export const PrayerTimesPage = ({ onBack, prayerTimes }) => {
                 </div>
             </header>
 
-            <div className="max-w-[600px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
+            <div className="sakina-page-content max-w-[600px] mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
                 {/* Search Bar */}
                 <div className="relative z-[var(--z-dropdown)]">
                     <form onSubmit={handleSearch} className="relative group">

@@ -116,7 +116,7 @@ export const KhitmaPage = ({ onBack, onNavigate, khitma, onUpdateKhitma }) => {
         : 0;
 
     return (
-        <div className="min-h-[100dvh] pb-16 relative overflow-x-clip bg-[var(--color-bg-primary)]" dir="rtl">
+        <div className="sakina-page sakina-khitma min-h-[100dvh] pb-16 relative overflow-x-clip bg-[var(--color-bg-primary)]" dir="rtl">
 
             <KhitmaHeader
                 onBack={onBack}
@@ -126,7 +126,7 @@ export const KhitmaPage = ({ onBack, onNavigate, khitma, onUpdateKhitma }) => {
                 progressPercentage={progressPercentage}
             />
 
-            <main className="relative max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8 sm:space-y-12">
+            <main className="sakina-page-content relative max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8 sm:space-y-12">
 
                 {/* ─── COMPLETION CELEBRATION ─── */}
                 {showCompletion && (

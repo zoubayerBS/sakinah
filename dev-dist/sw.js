@@ -82,7 +82,7 @@ define(['./workbox-1f956ede'], (function (workbox) { 'use strict';
     "revision": "3ca0b8505b4bec776b69afdba2768812"
   }, {
     "url": "index.html",
-    "revision": "0.h6sf3o7kuo8"
+    "revision": "0.5oi9eupa3tg"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
@@ -124,7 +124,7 @@ define(['./workbox-1f956ede'], (function (workbox) { 'use strict';
       maxAgeSeconds: 86400
     })]
   }), 'GET');
-  workbox.registerRoute(/^https:\/\/.*\.mp3quran\.net\/.*/i, new workbox.NetworkFirst({
+  workbox.registerRoute(/^https:\/\/(?:(?:[^/]+\.)?mp3quran\.net|cdn\.islamic\.network|download\.quranicaudio\.com)\/.*/i, new workbox.CacheFirst({
     "cacheName": "audio-cache",
     plugins: [new workbox.ExpirationPlugin({
       maxEntries: 20,

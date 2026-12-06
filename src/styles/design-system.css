@@ -27,22 +27,23 @@
      ========================================== */
 
   /* Backgrounds */
-  --color-bg-primary: #FFFFFF;
-  --color-bg-secondary: #FAFAFA;
-  --color-bg-tertiary: #F5F5F5;
+  --color-bg-primary: #F6F5EF;
+  --color-bg-secondary: #FFFFFF;
+  --color-bg-tertiary: #ECEFE8;
 
   /* Text */
-  --color-text-primary: #1A1A2E;
-  --color-text-secondary: #6B7280;
-  --color-text-tertiary: #9CA3AF;
+  --color-text-primary: #17332A;
+  --color-text-secondary: #5E7167;
+  --color-text-tertiary: #87968C;
 
   /* Borders & Dividers */
-  --color-border: #E5E7EB;
-  --color-divider: #F3F4F6;
+  --color-border: #E0E6DE;
+  --color-divider: #E9EDE7;
 
   /* Accents */
-  --color-accent: #0D9488;
-  --color-highlight: #F59E0B;
+  --color-accent: #24634D;
+  --color-primary: var(--color-accent);
+  --color-highlight: #C3974C;
 
   /* Semantic Colors */
   --color-success: #10B981;
@@ -50,9 +51,9 @@
   --color-error: #EF4444;
 
   /* Shadows - Minimal */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --shadow-sm: 0 2px 8px rgba(31, 57, 44, 0.045);
+  --shadow-md: 0 8px 24px rgba(31, 57, 44, 0.07);
+  --shadow-lg: 0 18px 48px rgba(31, 57, 44, 0.11);
 
   /* Typography */
   --font-arabic: 'Reem Kufi', 'Amiri Quran', serif;
@@ -66,8 +67,8 @@
   --spacing-xl: 2rem;
 
   /* Border Radius - Simple */
-  --radius-sm: 0.5rem;
-  --radius-md: 1rem;
+  --radius-sm: 0.75rem;
+  --radius-md: 1.125rem;
   --radius-lg: 1.5rem;
 
   /* Transitions - Subtle */

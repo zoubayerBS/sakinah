@@ -70,7 +70,7 @@ export const QuickSurahsCard = ({ surahs = [], lastRead, activeSurah, isPlaying,
 
     return (
         <section
-            className="bg-(--color-bg-secondary) border border-(--color-border) rounded-3xl p-4 sm:p-5 shadow-sm space-y-4"
+            className="sakina-quick-surahs bg-(--color-bg-secondary) border border-(--color-border) rounded-3xl p-4 sm:p-5 shadow-sm space-y-4"
             dir="rtl"
         >
             {/* Header + Resume Pill */}

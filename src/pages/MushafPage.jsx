@@ -630,7 +630,7 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
     return (
         <div
             ref={containerRef}
-            className="min-h-[100dvh] relative flex flex-col overflow-hidden transition-all duration-700 z-[500]"
+            className="sakina-mushaf min-h-[100dvh] relative flex flex-col overflow-hidden transition-all duration-700 z-[500]"
             style={{
                 backgroundColor: mode.bg,
                 color: mode.text,
