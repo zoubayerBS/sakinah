@@ -952,7 +952,9 @@ const MushafPage = ({ onBack, theme, khitma, onUpdateKhitma }) => {
                                             }
 
                                             return (
-                                                <div className="w-full grow flex flex-col justify-between">
+                                                <div
+                                                    className={`w-full grow flex flex-col ${pageNumber <= 2 ? 'justify-center gap-y-2' : 'justify-between'}`}
+                                                >
                                                     {lines.map(([lineNum, words]) => {
                                                         const isFirstSurahLine = firstVerseLines.has(lineNum);
                                                         // Check if this line is the start of a new surah
