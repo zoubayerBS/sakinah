@@ -54,7 +54,7 @@ const READING_MODES = {
     royal: { bg: 'var(--color-bg-primary)', text: 'var(--color-text-primary)', accent: 'var(--color-accent)', label: 'ملكي', icon: Layers },
 };
 
-const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
+const MushafPage = ({ onBack, theme, khitma, onUpdateKhitma }) => {
     // Core state
     const [pageNumber, setPageNumber] = useState(() => {
         // If Khitma is active in pages mode, resume from Khitma position
@@ -130,7 +130,7 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
         localStorage.setItem('hifz-level', String(hifzLevel));
     }, [hifzLevel]);
 
-    // MushafPage Component Props: ({ onBack, theme, setTheme, khitma, onUpdateKhitma })
+    // MushafPage Component Props: ({ onBack, theme, khitma, onUpdateKhitma })
 
     // Automatic Khitma Progress Tracking — aligned with page position
     const prevPageRef = useRef(pageNumber);
@@ -665,22 +665,16 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                 onActivity={scheduleAutoHide}
                 onBack={onBack}
                 mode={mode}
-                isDarkMode={isDarkMode}
                 pageInfo={pageInfo}
                 formatSurahTitle={formatSurahTitle}
                 khitma={khitma}
                 onFinishPortion={handleFinishPortion}
                 toggleBookmark={toggleBookmark}
                 isCurrentPageBookmarked={isCurrentPageBookmarked}
-                readingMode={theme}
-                setReadingMode={setTheme}
-                READING_MODES={READING_MODES}
                 pageNumber={pageNumber}
                 setPageNumber={setPageNumber}
                 handlePrev={handlePrev}
                 handleNext={handleNext}
-                isHifzMode={isHifzMode}
-                setIsHifzMode={setIsHifzMode}
                 setShowNavPanel={setShowNavPanel}
                 setNavTab={setNavTab}
                 toArabicIndicDigits={toArabicIndicDigits}

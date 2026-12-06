@@ -1,10 +1,10 @@
 import React from 'react';
-import { Home, Bookmark, BookmarkCheck, CheckCircle2, Brain, List, ChevronRight, ChevronLeft, Minus, Plus } from 'lucide-react';
+import { Home, Bookmark, BookmarkCheck, CheckCircle2, List, ChevronRight, ChevronLeft, Minus, Plus } from 'lucide-react';
 
 /**
  * MushafHUD — immersive floating controls (replaces the old 2-row navbar).
  *
- * - Top pill:    home, surah/juz info, bookmark, theme, hifz, index
+ * - Top pill:    home, surah/juz info, bookmark, index
  * - Bottom bar:  prev/next page, page slider (page number centered), font A-/A+
  * - Hairline:    always-visible 2px reading progress at the very bottom edge
  *
@@ -21,22 +21,16 @@ const MushafHUD = ({
     onActivity,
     onBack,
     mode,
-    isDarkMode,
     pageInfo,
     formatSurahTitle,
     khitma,
     onFinishPortion,
     toggleBookmark,
     isCurrentPageBookmarked,
-    readingMode,
-    setReadingMode,
-    READING_MODES,
     pageNumber,
     setPageNumber,
     handlePrev,
     handleNext,
-    isHifzMode,
-    setIsHifzMode,
     setShowNavPanel,
     setNavTab,
     toArabicIndicDigits,
@@ -151,34 +145,6 @@ const MushafHUD = ({
                     title="علامة مرجعية"
                 >
                     {isCurrentPageBookmarked ? <BookmarkCheck size={16} fill="currentColor" /> : <Bookmark size={16} />}
-                </button>
-
-                {/* Reading theme cycle */}
-                <button
-                    onClick={() => {
-                        const modes = Object.keys(READING_MODES);
-                        const idx = modes.indexOf(readingMode);
-                        setReadingMode(modes[(idx + 1) % modes.length]);
-                    }}
-                    className={iconBtn}
-                    style={{ color: mode.text, opacity: 0.65 }}
-                    title="مظهر القراءة"
-                >
-                    {mode.icon && <mode.icon size={16} />}
-                </button>
-
-                {/* Hifz mode */}
-                <button
-                    onClick={() => setIsHifzMode(prev => !prev)}
-                    className={`${iconBtn} ${isHifzMode ? 'hifz-toggle-active' : ''}`}
-                    style={{
-                        backgroundColor: isHifzMode ? 'var(--color-accent)' : 'transparent',
-                        color: isHifzMode ? '#fff' : mode.text,
-                        opacity: isHifzMode ? 1 : 0.65,
-                    }}
-                    title="وضع الحفظ"
-                >
-                    <Brain size={16} />
                 </button>
 
                 {/* Index */}
