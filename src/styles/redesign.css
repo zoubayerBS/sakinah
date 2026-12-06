@@ -289,6 +289,58 @@ textarea:focus-visible {
   height: 4px;
 }
 
+.sakina-mushaf-page-meta {
+  width: calc(100% - 2rem);
+  max-width: 50rem;
+  min-height: 3.5rem;
+  margin: 0 auto 0.5rem;
+  padding: 0.25rem 0.25rem 0.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-highlight) 38%, var(--color-border));
+}
+
+.sakina-mushaf-page-meta__surah {
+  max-width: min(70%, 24rem);
+  overflow: hidden;
+  color: var(--color-accent);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sakina-mushaf-page-meta__juz {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sakina-mushaf-page-meta__juz strong {
+  color: var(--color-accent);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+@media (max-width: 360px) {
+  .sakina-mushaf-page-meta {
+    width: calc(100% - 1.25rem);
+    gap: 0.5rem;
+  }
+
+  .sakina-mushaf-page-meta__surah {
+    max-width: 65%;
+    font-size: 2rem;
+  }
+}
+
 @media (min-width: 768px) {
   .sakina-home__content {
     max-width: 860px;

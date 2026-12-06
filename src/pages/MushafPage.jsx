@@ -640,7 +640,7 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                 // used by the font-size height cap below so a full 15-line page always fits
                 // the screen. Fixed (independent of HUD visibility) so the typography never
                 // jumps when the HUD fades in/out.
-                '--mushaf-vpad': 'calc(env(safe-area-inset-top) + env(safe-area-inset-bottom) + 10.5rem)'
+                '--mushaf-vpad': 'calc(env(safe-area-inset-top) + env(safe-area-inset-bottom) + 13.25rem)'
             }}
             dir="rtl"
             onClick={() => {
@@ -706,11 +706,11 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                         scrollbarWidth: fontScale > 1 && viewMode === 'authentic' ? 'none' : undefined,
                     }}
                 >
-                    {/* Page Content - immersive: no header labels, the HUD title covers them */}
+                    {/* Mushaf reading surface */}
                     <div
                         className="relative z-10 w-full min-h-[100dvh] flex flex-col justify-start items-center mushaf-scroll transition-all duration-500"
                         style={{
-                            paddingTop: 'max(6.25rem, calc(env(safe-area-inset-top) + 3.75rem))',
+                            paddingTop: 'max(4.5rem, calc(env(safe-area-inset-top) + 3rem))',
                             paddingBottom: 'max(4.5rem, calc(env(safe-area-inset-bottom) + 3.5rem))'
                         }}
                     >
@@ -726,8 +726,31 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                                 <p className="font-arabic text-xl tracking-wide opacity-50 animate-pulse">جاري التحميل...</p>
                             </div>
                         ) : (
-                            <div className={`w-full grow flex flex-col items-center justify-start transition-all duration-500 ${slideDirection === 'left' ? 'animate-page-flip-left' : slideDirection === 'right' ? 'animate-page-flip-right' : 'animate-fade-in'}`} style={{ perspective: '1200px' }}>
-                                {viewMode === 'text' ? (
+                            <>
+                                {pageInfo && (
+                                    <div
+                                        className="sakina-mushaf-page-meta"
+                                        role="note"
+                                        aria-label={`${formatSurahTitle(pageInfo.surah)}، الجزء ${toArabicIndicDigits(pageInfo.juz)}`}
+                                        dir="rtl"
+                                    >
+                                        <span
+                                            className="sakina-mushaf-page-meta__surah surah-title"
+                                            aria-label={pageInfo.surah}
+                                            title={pageInfo.surah}
+                                            style={{ color: mode.accent }}
+                                        >
+                                            {`surah${String(pageInfo.surahNumber).padStart(3, '0')}`}
+                                        </span>
+                                        <div className="sakina-mushaf-page-meta__juz font-arabic" style={{ color: mode.text }}>
+                                            <span>الجزء</span>
+                                            <strong>{toArabicIndicDigits(pageInfo.juz)}</strong>
+                                        </div>
+                                    </div>
+                                )}
+
+                                <div className={`w-full grow flex flex-col items-center justify-start transition-all duration-500 ${slideDirection === 'left' ? 'animate-page-flip-left' : slideDirection === 'right' ? 'animate-page-flip-right' : 'animate-fade-in'}`} style={{ perspective: '1200px' }}>
+                                    {viewMode === 'text' ? (
                                     // MUSHAF READING MODE - Quran.com style: words grouped by line
                                     <div
                                         className="w-full flex flex-col items-center justify-start py-1 md:py-3 transition-all duration-500"
@@ -997,8 +1020,9 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                                             );
                                         })()}
                                     </div>
-                                )}
-                            </div>
+                                    )}
+                                </div>
+                            </>
                         )}
                     </div>
 
