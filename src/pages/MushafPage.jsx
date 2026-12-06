@@ -710,7 +710,7 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                     <div
                         className="relative z-10 w-full min-h-[100dvh] flex flex-col justify-start items-center mushaf-scroll transition-all duration-500"
                         style={{
-                            paddingTop: 'max(4.5rem, calc(env(safe-area-inset-top) + 3rem))',
+                            paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
                             paddingBottom: 'max(4.5rem, calc(env(safe-area-inset-bottom) + 3.5rem))'
                         }}
                     >
