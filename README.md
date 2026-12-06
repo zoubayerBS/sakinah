@@ -1,90 +1,114 @@
-# القرآن الكريم - Sakinah Quran PWA
+# Sakina — سكينة
 
-A modern, elegant Progressive Web App for reading and listening to the Noble Quran with a spiritual and contemporary Islamic design.
+Sakina est une application web progressive (PWA) pour lire le Coran, écouter des récitations et suivre ses habitudes de lecture. L’interface est principalement en arabe et s’adapte aux téléphones, tablettes et ordinateurs.
 
-## ✨ Features
+![Capture de l’accueil de Sakina](screenshots/home.png)
 
-- **Immersive Audio Player**: Dedicated `PlayerPage` with circular visualizations, detailed track info, and playback controls.
-- **Mushaf View**: Authentic page-by-page rendering with ayah selection.
-- **Comprehensive Tafsir**: Access to multiple Tafsirs (commentaries) including *Tahrir wa Tanwir*, with Arabic script support.
-- **Smart Audio Support**: Reliable recitation streaming with automatic fallback mechanisms (resilient to API outages).
-- **Offline Audio**: Save the current surah for offline playback from the player; cached audio is limited to 20 files to manage storage.
-- **Offline Mushaf**: Download Mushaf pages for reading without an internet connection.
-- **Global Mini-Player**: Persistent audio controls that follow you across the app.
-- **Modern Islamic Design**: Contemporary aesthetics with deep emerald green, soft beige, and solid opaque themes.
-- **PWA Support**: Installable as an app on iOS, Android, and Desktop.
-- **Dark Mode**: Optimized for comfortable reading in all lighting conditions.
-- **Bookmarks & Last Read**: Easily track your progress.
+## Fonctionnalités
 
-## 🚀 Getting Started
+- **Lecture du Coran** : mushaf de 604 pages, navigation par page et par sourate, signets et reprise de la dernière lecture.
+- **Étude des versets** : sélection d’un verset, affichage du tafsir disponible, partage et outils de mémorisation.
+- **Écoute** : choix du récitateur, lecteur complet, liste de lecture, commandes persistantes et minuterie de sommeil.
+- **Accès hors ligne** : téléchargement du mushaf complet ou par sourate; jusqu’à 20 récitations audio peuvent être conservées dans le cache local.
+- **Suivi quotidien** : verset du jour, raccourcis vers les sourates et planification d’une khatma avec suivi de progression.
+- **Adhkār** : compteurs pour les adhkār du matin et du soir.
+- **Horaires de prière** : recherche de ville, compte à rebours vers la prochaine prière et mode nuit automatique.
+- **Section Ramadan** : suivi du jeûne et compte à rebours jusqu’à l’iftar, affichés pendant le mois de Ramadan.
+- **Personnalisation** : plusieurs thèmes, réglage de la date hijri et choix du récitateur préféré.
+- **Installation PWA** : installation depuis un navigateur compatible sur mobile ou ordinateur.
 
-### Prerequisites
+## Prérequis
 
-- **Node.js**: v18 or higher
-- **npm**: v9 or higher
+- Node.js 18 ou version ultérieure
+- npm 9 ou version ultérieure
 
-### Installation
+## Installation et développement
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/zoubayerBS/sakinah.git
-   ```
-2. Install dependencies for both frontend and backend:
-   ```bash
-   npm install
-   ```
-3. Create a `.env` file in the root directory and add your Quran Foundation credentials:
-   ```env
-   QURAN_CLIENT_ID=your_id
-   QURAN_CLIENT_SECRET=your_secret
-   ```
+Clone le dépôt, installe les dépendances et configure les identifiants de l’API Quran Foundation :
 
-### Development
+```bash
+git clone https://github.com/zoubayerBS/sakinah.git
+cd sakinah
+npm install
+```
 
-Start both the Vite development server and the backend proxy:
+Crée un fichier `.env` à la racine du projet :
+
+```env
+QURAN_CLIENT_ID=ton_client_id
+QURAN_CLIENT_SECRET=ton_client_secret
+```
+
+Ces identifiants sont utilisés par le serveur Express. Garde-les dans des variables côté serveur et ne les ajoute pas au dépôt.
+
+Démarre le serveur API local et l’application Vite ensemble :
 
 ```bash
 npm run dev:all
 ```
 
-- **Frontend**: `http://localhost:5173`
-- **Backend Proxy**: `http://localhost:3001`
+- Application : <http://localhost:5173>
+- Proxy API : <http://localhost:3001>
 
-## 🏗️ Project Structure
+Pour démarrer les processus séparément, utilise `npm run server` pour l’API et `npm run dev` pour Vite.
 
-```
-quran/
-├── server/
-│   ├── app.js              # Backend proxy, Tafsir mapping, and audio fallback logic
-│   └── index.js            # Server entry point
+## Commandes npm
+
+| Commande | Description |
+| --- | --- |
+| `npm run dev` | Démarre Vite en mode développement et l’expose sur le réseau local. |
+| `npm run server` | Démarre le serveur API Express sur le port `3001` par défaut. |
+| `npm run dev:all` | Démarre Vite et le serveur API ensemble. |
+| `npm run build` | Génère la version de production dans `dist/`. |
+| `npm run preview` | Sert localement la version de production. |
+| `npm test` | Exécute la suite de tests Vitest. |
+| `npm run test:watch` | Lance Vitest en mode surveillance. |
+
+## Configuration et services externes
+
+- **Quran Foundation** fournit les données coraniques, les versets, les pages du mushaf et les tafsirs. Le serveur utilise `QURAN_CLIENT_ID` et `QURAN_CLIENT_SECRET`.
+- **MP3Quran** fournit le catalogue des récitants et les liens de récitation. Une petite liste de récitants de secours est prévue si le catalogue est indisponible.
+- **AlQuran Cloud** sert de solution de repli pour certaines métadonnées des sourates.
+
+Sans identifiants Quran Foundation, le serveur affiche un avertissement et les fonctionnalités dépendantes de cette API peuvent échouer. Les fonctions hors ligne nécessitent d’avoir téléchargé le contenu au préalable; leur disponibilité dépend aussi du stockage accordé par le navigateur.
+
+## Déploiement
+
+Le dépôt contient `vercel.json` et `api/index.js` pour servir l’API avec les fonctions serverless de Vercel. Configure `QURAN_CLIENT_ID` et `QURAN_CLIENT_SECRET` dans les variables d’environnement du projet avant le déploiement. La commande de build Vite est `npm run build`.
+
+Pour héberger le serveur Express séparément, démarre `npm run server` et configure le proxy `/api` du frontend vers ce serveur. Le port peut être défini avec la variable `PORT`.
+
+## Organisation du projet
+
+```text
+.
+├── api/                  # Point d’entrée API serverless
+├── public/               # Icônes PWA et ressources statiques
+├── server/               # Proxy Express et routes API
 ├── src/
-│   ├── context/
-│   │   └── AudioContext.jsx # Global playback state management
-│   ├── components/
-│   │   ├── PlayerHeader.jsx # Dedicated player controls
-│   │   ├── PlayerHeader.jsx # Simplified player header
-│   │   ├── SurahAudioPlayer.jsx # Interactive circular visualizer
-│   │   └── MiniPlayer.jsx   # Persistent global controls
-│   ├── pages/
-│   │   ├── PlayerPage.jsx   # Renamed from ReadingPage, focus on audio
-│   │   ├── MushafPage.jsx   # Textual reading with Tafsir panel
-│   │   └── HomePage.jsx     # Surah index and search
-│   ├── services/
-│   │   └── quran-api.js     # Frontend API client
-│   └── styles/
-│       └── main.css         # Component-based design system
+│   ├── components/       # Interface et composants du mushaf/khatma
+│   ├── context/          # État partagé du lecteur audio
+│   ├── data/             # Données statiques et pagination des sourates
+│   ├── hooks/            # Hooks React
+│   ├── pages/            # Écrans de l’application
+│   ├── services/         # API, IndexedDB et téléchargements hors ligne
+│   ├── styles/           # Système de design, animations et styles
+│   └── utils/            # Stockage, dates, audio et fonctions partagées
+├── screenshots/          # Captures de l’application
+├── index.html
+├── package.json
+└── vite.config.js
 ```
 
-## 🛠️ Tech Stack
+## Technologies
 
-- **Frontend**: React, Vite, Tailwind CSS, Lucide icons.
-- **Backend**: Express.js (Node.js) used as a secure proxy to handle Quran Foundation API and MP3Quran requests.
-- **APIs**: Quran.com V4, MP3Quran, Tahrir wa Tanwir JSON (via GitHub).
+- React 19 et Vite 5
+- Tailwind CSS 4 et Lucide
+- Express 5 pour le proxy API
+- Quran Foundation SDK (`@quranjs/api`)
+- Dexie / IndexedDB et Cache Storage pour les données locales
+- Vitest et Testing Library pour les tests
 
-## 📄 License
+## Licence
 
-This project is created for educational and spiritual purposes. The Quran text is in the public domain.
-
----
-
-**May this app help in your journey of reading and understanding the Noble Quran** 📖
+Le projet déclare la licence MIT dans `package.json`. Les données, polices et services fournis par des tiers restent soumis à leurs propres conditions d’utilisation.
