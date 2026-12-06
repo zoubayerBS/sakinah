@@ -6,6 +6,7 @@ import SurahPlaylist from '../components/SurahPlaylist.jsx';
 import { useAudio } from '../context/AudioContext.jsx';
 import { quranAPI } from '../services/quran-api.js';
 import { saveLastRead, isBookmarked, toggleBookmark, getAudioState, getReciter } from '../utils/storage-utils.js';
+import { cacheAudioForOffline, isAudioCached } from '../services/audio-offline.js';
 
 const DEFAULT_SURAH = {
     number: 1,
@@ -21,7 +22,7 @@ export function PlayerPage({ surah, onBack }) {
     const {
         currentReciter, setCurrentReciter,
         currentAyahNumber, playAyah, isPlaying,
-        surahs, activeSurah, playFullSurah
+        surahs, activeSurah, playFullSurah, currentAudioUrl
     } = useAudio();
 
     const [currentSurah, setCurrentSurah] = useState(() => surah || activeSurah || surahs[0] || DEFAULT_SURAH);
@@ -36,6 +37,37 @@ export function PlayerPage({ surah, onBack }) {
 
     // Bookmark state
     const [bookmarked, setBookmarked] = useState(false);
+    const [audioCached, setAudioCached] = useState(false);
+    const [isDownloadingAudio, setIsDownloadingAudio] = useState(false);
+    const [offlineAudioMessage, setOfflineAudioMessage] = useState('');
+
+    useEffect(() => {
+        let isActive = true;
+        setAudioCached(false);
+        setOfflineAudioMessage('');
+        if (currentAudioUrl) {
+            isAudioCached(currentAudioUrl)
+                .then((cached) => { if (isActive) setAudioCached(cached); })
+                .catch(() => { if (isActive) setAudioCached(false); });
+        }
+        return () => { isActive = false; };
+    }, [currentAudioUrl]);
+
+    const handleDownloadAudio = useCallback(async () => {
+        if (!currentAudioUrl || isDownloadingAudio || audioCached) return;
+        setIsDownloadingAudio(true);
+        setOfflineAudioMessage('جاري حفظ التلاوة للاستماع دون إنترنت...');
+        try {
+            await cacheAudioForOffline(currentAudioUrl);
+            setAudioCached(true);
+            setOfflineAudioMessage('تم حفظ التلاوة للاستماع دون إنترنت.');
+        } catch (downloadError) {
+            console.error('Could not save audio for offline playback:', downloadError);
+            setOfflineAudioMessage('تعذر حفظ التلاوة. تحقق من الاتصال أو دعم خادم الصوت للتنزيل.');
+        } finally {
+            setIsDownloadingAudio(false);
+        }
+    }, [currentAudioUrl, isDownloadingAudio, audioCached]);
 
     // 2. Event Handlers
     const handleReciterSelect = useCallback((reciter) => {
@@ -223,10 +255,19 @@ export function PlayerPage({ surah, onBack }) {
                 isBookmarked={bookmarked}
                 onToggleBookmark={handleToggleBookmark}
                 onTogglePlaylist={() => setIsPlaylistOpen(true)}
+                onDownloadAudio={handleDownloadAudio}
+                isAudioCached={audioCached}
+                isDownloadingAudio={isDownloadingAudio}
+                canDownloadAudio={Boolean(currentAudioUrl)}
             />
 
             {/* Bottom padding keeps the player controls above the floating bottom nav */}
             <div className="flex-1 flex flex-col items-center justify-center overflow-y-auto relative z-10 pb-[calc(env(safe-area-inset-bottom)+5.75rem)]">
+                {offlineAudioMessage && (
+                    <p role="status" aria-live="polite" className="px-4 py-2 text-center font-arabic text-xs text-[var(--color-text-secondary)]">
+                        {offlineAudioMessage}
+                    </p>
+                )}
                 {error ? (
                     <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-4">
                         <p className="text-red-500 font-medium text-lg">{error}</p>

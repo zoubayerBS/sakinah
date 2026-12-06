@@ -8,6 +8,8 @@ A modern, elegant Progressive Web App for reading and listening to the Noble Qur
 - **Mushaf View**: Authentic page-by-page rendering with ayah selection.
 - **Comprehensive Tafsir**: Access to multiple Tafsirs (commentaries) including *Tahrir wa Tanwir*, with Arabic script support.
 - **Smart Audio Support**: Reliable recitation streaming with automatic fallback mechanisms (resilient to API outages).
+- **Offline Audio**: Save the current surah for offline playback from the player; cached audio is limited to 20 files to manage storage.
+- **Offline Mushaf**: Download Mushaf pages for reading without an internet connection.
 - **Global Mini-Player**: Persistent audio controls that follow you across the app.
 - **Modern Islamic Design**: Contemporary aesthetics with deep emerald green, soft beige, and solid opaque themes.
 - **PWA Support**: Installable as an app on iOS, Android, and Desktop.

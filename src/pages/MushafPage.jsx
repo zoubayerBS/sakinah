@@ -5,6 +5,7 @@ import { surahPageMapping } from '../data/surah-pages.js';
 import { getKhitmaState, saveLastRead } from '../utils/storage-utils.js';
 import { toArabicIndicDigits, formatSurahTitle, findJuzForPage } from '../utils/quran-utils.js';
 import { tapTick, tapMedium } from '../utils/haptics.js';
+import { sanitizeMushafHtml } from '../utils/sanitize-html.js';
 
 // Import modular components
 import MushafHUD from '../components/mushaf/MushafHUD.jsx';
@@ -787,7 +788,7 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                                                 return (
                                                     <div className="w-full text-center leading-[4.5rem] md:leading-[5.5rem]" style={{ color: mode.text }}>
                                                         {verses.map((verse, idx) => (
-                                                            <span key={verse.id || idx} dangerouslySetInnerHTML={{ __html: verse.code_v2 }} className="inline" />
+                                                            <span key={verse.id || idx} dangerouslySetInnerHTML={{ __html: sanitizeMushafHtml(verse.code_v2) }} className="inline" />
                                                         ))}
                                                     </div>
                                                 );
@@ -842,7 +843,7 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                                                                             return (
                                                                                 <span
                                                                                     key={`${lineNum}-${wIdx}`}
-                                                                                    dangerouslySetInnerHTML={{ __html: word.code_v2 || word.codeV2 || '' }}
+                                                                                    dangerouslySetInnerHTML={{ __html: sanitizeMushafHtml(word.code_v2 || word.codeV2 || '') }}
                                                                                     className={`inline-block text-center select-none mushaf-word mushaf-word-selectable transition-all duration-300 ${isSelected ? 'selected-ayah' : ''} ${hifzClass}`}
                                                                                     style={{
                                                                                         marginLeft: word.char_type === 'end' ? '0.5rem' : '0',
@@ -926,7 +927,7 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                                                 return (
                                                     <div className="w-full text-center leading-[4.5rem] md:leading-[5.5rem]" style={{ color: mode.text }}>
                                                         {verses.map((verse, idx) => (
-                                                            <span key={verse.id || idx} dangerouslySetInnerHTML={{ __html: verse.code_v2 }} className="inline" />
+                                                            <span key={verse.id || idx} dangerouslySetInnerHTML={{ __html: sanitizeMushafHtml(verse.code_v2) }} className="inline" />
                                                         ))}
                                                     </div>
                                                 );
@@ -973,7 +974,7 @@ const MushafPage = ({ onBack, theme, setTheme, khitma, onUpdateKhitma }) => {
                                                                             return (
                                                                                 <span
                                                                                     key={`${lineNum}-${wIdx}`}
-                                                                                    dangerouslySetInnerHTML={{ __html: word.code_v2 || word.codeV2 || '' }}
+                                                                                    dangerouslySetInnerHTML={{ __html: sanitizeMushafHtml(word.code_v2 || word.codeV2 || '') }}
                                                                                     className={`mushaf-word-selectable transition-all duration-300 ${isSelected ? 'selected-ayah' : ''} ${hifzClass}`}
                                                                                     onClick={(e) => {
                                                                                         e.stopPropagation();

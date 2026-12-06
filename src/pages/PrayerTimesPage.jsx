@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react'; // Fix: Ensure useEffect is imported for Vercel build
 import { ArrowLeft, Search, MapPin, Calendar, Clock, Sun, Moon, CloudSun, Sunrise, Sunset } from 'lucide-react';
-import { usePrayerTimes } from '../hooks/usePrayerTimes.js';
 import { useCitySuggestions } from '../hooks/useCitySuggestions.js';
 import { getHijriDateParts } from '../utils/hijri-utils.js';
+import { getClockPartsInTimeZone } from '../utils/time-utils.js';
 
 const PrayerTimeCard = ({ name, time, icon: Icon, isNext }) => (
     <div className={`p-4 rounded-2xl flex items-center justify-between border transition-all duration-300 ${isNext
@@ -28,9 +28,9 @@ const PrayerTimeCard = ({ name, time, icon: Icon, isNext }) => (
     </div>
 );
 
-export const PrayerTimesPage = ({ onBack }) => {
-    const { timings, date, meta, loading, error, city, adjustment, fetchPrayerTimes } = usePrayerTimes();
-    const hijriDate = getHijriDateParts(adjustment);
+export const PrayerTimesPage = ({ onBack, prayerTimes }) => {
+    const { timings, date, meta, loading, error, city, adjustment, fetchPrayerTimes } = prayerTimes;
+    const hijriDate = getHijriDateParts(adjustment, new Date(), meta?.timezone);
     const { suggestions, loading: suggestionsLoading, fetchSuggestions, clearSuggestions } = useCitySuggestions();
     const [searchCity, setSearchCity] = useState('');
     const [showSuggestions, setShowSuggestions] = useState(false);
@@ -41,15 +41,15 @@ export const PrayerTimesPage = ({ onBack }) => {
         if (!timings) return;
 
         const updateTimer = () => {
-            const now = new Date();
-            const currentSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+            const { hour, minute, second } = getClockPartsInTimeZone(new Date(), meta?.timezone);
+            const currentSeconds = hour * 3600 + minute * 60 + second;
 
             const prayers = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
             let next = null;
             let targetSeconds = 0;
 
             for (const prayer of prayers) {
-                const [hours, minutes] = timings[prayer].split(':').map(Number);
+                const [hours, minutes] = timings[prayer].split(' ')[0].split(':').map(Number);
                 const prayerSeconds = hours * 3600 + minutes * 60;
                 if (prayerSeconds > currentSeconds) {
                     next = prayer;
@@ -60,7 +60,7 @@ export const PrayerTimesPage = ({ onBack }) => {
 
             if (!next) {
                 // If all passed, target is tomorrow's Fajr
-                const [hours, minutes] = timings['Fajr'].split(':').map(Number);
+                const [hours, minutes] = timings['Fajr'].split(' ')[0].split(':').map(Number);
                 targetSeconds = (24 * 3600) + (hours * 3600 + minutes * 60);
             }
 
@@ -75,7 +75,7 @@ export const PrayerTimesPage = ({ onBack }) => {
         updateTimer();
         const interval = setInterval(updateTimer, 1000);
         return () => clearInterval(interval);
-    }, [timings]);
+    }, [timings, meta?.timezone]);
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -94,7 +94,11 @@ export const PrayerTimesPage = ({ onBack }) => {
     };
 
     const handleSelectSuggestion = (suggestion) => {
-        fetchPrayerTimes(suggestion.label);
+        fetchPrayerTimes({
+            city: suggestion.city || suggestion.name,
+            country: suggestion.country,
+            address: suggestion.label,
+        });
         setSearchCity('');
         clearSuggestions();
         setShowSuggestions(false);
@@ -121,12 +125,12 @@ export const PrayerTimesPage = ({ onBack }) => {
     // Helper to determine next prayer (simplified logic for now)
     const getNextPrayer = () => {
         if (!timings) return null;
-        const now = new Date();
-        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+        const { hour, minute } = getClockPartsInTimeZone(new Date(), meta?.timezone);
+        const currentMinutes = hour * 60 + minute;
 
         const prayers = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
         for (const prayer of prayers) {
-            const [hours, minutes] = timings[prayer].split(':').map(Number);
+            const [hours, minutes] = timings[prayer].split(' ')[0].split(':').map(Number);
             const prayerMinutes = hours * 60 + minutes;
             if (prayerMinutes > currentMinutes) return prayer;
         }

@@ -6,8 +6,8 @@ import QuickSurahsCard from '../components/QuickSurahsCard.jsx';
 import RamadanWidget from '../components/RamadanWidget.jsx';
 import { getLastRead } from '../utils/storage-utils.js';
 import { useAudio } from '../context/AudioContext.jsx';
-import { usePrayerTimes } from '../hooks/usePrayerTimes.js';
 import { getHijriDateParts } from '../utils/hijri-utils.js';
+import { getClockPartsInTimeZone } from '../utils/time-utils.js';
 import { surahPageMapping } from '../data/surah-pages.js';
 import { tapLight } from '../utils/haptics.js';
 
@@ -45,7 +45,7 @@ const getSurahNumberForPage = (page) => {
     return entry ? Number(entry[0]) : 1;
 };
 
-export const HomePage = ({ onSurahSelect, onNavigate, khitma }) => {
+export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => {
     const [lastRead, setLastRead] = useState(null);
     const [surahs, setSurahs] = useState([]);
     const [lastMushafPage, setLastMushafPage] = useState(() => {
@@ -54,7 +54,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma }) => {
     });
 
     const { activeSurah, isPlaying } = useAudio();
-    const { timings, city, adjustment, loading: prayerLoading } = usePrayerTimes();
+    const { timings, city, adjustment, loading: prayerLoading, meta } = prayerTimes;
 
     // Pull-to-refresh state
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -123,8 +123,9 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma }) => {
     }, [pullDistance, handleRefresh]);
 
     // Derived values
-    const hijriDate = getHijriDateParts(adjustment, now);
-    const { greeting, isMorning } = getTimeOfDayInfo(now.getHours());
+    const hijriDate = getHijriDateParts(adjustment, now, meta?.timezone);
+    const { hour: localHour } = getClockPartsInTimeZone(now, meta?.timezone);
+    const { greeting, isMorning } = getTimeOfDayInfo(localHour);
 
     const currentMushafSurah = useMemo(() => {
         const surahNum = getSurahNumberForPage(lastMushafPage);
@@ -133,7 +134,8 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma }) => {
 
     const nextPrayerInfo = useMemo(() => {
         if (!timings) return null;
-        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+        const { hour, minute } = getClockPartsInTimeZone(now, meta?.timezone);
+        const currentMinutes = hour * 60 + minute;
 
         let nextKey = null;
         let diffMinutes = 0;
@@ -171,7 +173,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma }) => {
             fajr: timings.Fajr?.split(' ')[0],
             maghrib: timings.Maghrib?.split(' ')[0],
         };
-    }, [timings, now]);
+    }, [timings, now, meta?.timezone]);
 
     // Derived Khitma State
     const currentWird = khitma?.isStarted && khitma?.schedule ? khitma.schedule[khitma.currentDayIndex] : null;
@@ -287,7 +289,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma }) => {
                 </button>
 
                 {/* Ramadan Widget (only active during Ramadan) */}
-                <RamadanWidget />
+                <RamadanWidget prayerTimes={prayerTimes} />
 
                 {/* ─── 3. ASYMMETRIC 2-COLUMN BENTO GRID ─── */}
                 <div className="grid grid-cols-2 gap-3.5 sm:gap-4">

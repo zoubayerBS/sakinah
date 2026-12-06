@@ -1,4 +1,5 @@
 import { kvService } from '../services/db.js';
+import { getDatePartsInTimeZone } from './time-utils.js';
 
 export const HIJRI_ADJUSTMENT_KEY = 'hijri_adjustment';
 export const HIJRI_ADJUSTMENT_EVENT = 'hijri-adjustment-changed';
@@ -73,8 +74,9 @@ export const saveHijriAdjustment = async (value) => {
  * @param {Date} [baseDate] - Reference Gregorian date. Defaults to now.
  * @returns {{ day: string, dayNumeric: number, month: string, monthNumeric: number, year: string }}
  */
-export const getHijriDateParts = (adjustment = getHijriAdjustment(), baseDate = new Date()) => {
-    const targetDate = new Date(baseDate);
+export const getHijriDateParts = (adjustment = getHijriAdjustment(), baseDate = new Date(), timeZone) => {
+    const dateParts = getDatePartsInTimeZone(baseDate, timeZone);
+    const targetDate = new Date(dateParts.year, dateParts.month - 1, dateParts.day, 12);
     targetDate.setDate(targetDate.getDate() + normalizeHijriAdjustment(adjustment));
 
     const day = new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn', { day: 'numeric' }).format(targetDate);

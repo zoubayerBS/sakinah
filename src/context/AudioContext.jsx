@@ -10,6 +10,7 @@ export const AudioProvider = ({ children }) => {
     const [activeSurah, setActiveSurah] = useState(null);
     const [surahs, setSurahs] = useState([]);
     const [audioData, setAudioData] = useState(null);
+    const [currentAudioUrl, setCurrentAudioUrl] = useState(null);
     const [isPlaying, setIsPlaying] = useState(false);
     const [currentTime, setCurrentTime] = useState(0);
     const [duration, setDuration] = useState(0);
@@ -48,6 +49,8 @@ export const AudioProvider = ({ children }) => {
     const player = useRef(null);
     if (!player.current) {
         player.current = new Audio();
+        // Let the service worker cache full cross-origin audio responses.
+        player.current.crossOrigin = 'anonymous';
     }
     const isComponentMounted = useRef(true);
 
@@ -55,6 +58,7 @@ export const AudioProvider = ({ children }) => {
     const audioUrlsRef = useRef([]);
     const currentUrlIndexRef = useRef(0);
     const retryCountRef = useRef(0);
+    const crossOriginFallbackAttempted = useRef(false);
     const maxRetries = 3;
     const stuckTimeoutRef = useRef(null);
 
@@ -132,6 +136,18 @@ export const AudioProvider = ({ children }) => {
         const handleError = () => {
             if (stuckTimeoutRef.current) clearTimeout(stuckTimeoutRef.current);
 
+            // Keep playback working on audio hosts without CORS headers.
+            if (!crossOriginFallbackAttempted.current && audio.crossOrigin === 'anonymous') {
+                crossOriginFallbackAttempted.current = true;
+                const retryUrl = audio.currentSrc || audio.src;
+                audio.removeAttribute('crossorigin');
+                setCurrentAudioUrl(retryUrl);
+                audio.src = retryUrl;
+                audio.load();
+                audio.play().then(() => setIsPlaying(true)).catch(handleError);
+                return;
+            }
+
             const urls = audioUrlsRef.current;
             const nextIndex = currentUrlIndexRef.current + 1;
 
@@ -139,6 +155,7 @@ export const AudioProvider = ({ children }) => {
                 console.log(`[AudioContext] Audio source failed, trying fallback URL ${nextIndex + 1}/${urls.length}`);
                 currentUrlIndexRef.current = nextIndex;
                 retryCountRef.current = 0;
+                setCurrentAudioUrl(urls[nextIndex]);
                 audio.src = urls[nextIndex];
                 audio.load();
                 audio.play().then(() => setIsPlaying(true)).catch(err => {
@@ -154,6 +171,7 @@ export const AudioProvider = ({ children }) => {
                 setTimeout(() => {
                     const bustParam = `_t=${Date.now()}`;
                     const separator = urls[0].includes('?') ? '&' : '?';
+                    setCurrentAudioUrl(urls[0] + separator + bustParam);
                     audio.src = urls[0] + separator + bustParam;
                     audio.load();
                     audio.play().then(() => setIsPlaying(true)).catch(handleError);
@@ -273,6 +291,9 @@ export const AudioProvider = ({ children }) => {
         setCurrentAyahNumber(ayahNumber);
 
         const audio = player.current;
+        crossOriginFallbackAttempted.current = false;
+        audio.crossOrigin = 'anonymous';
+        setCurrentAudioUrl(ayah.audio);
         audio.src = ayah.audio;
         audio.load();
         audio.play()
@@ -314,6 +335,7 @@ export const AudioProvider = ({ children }) => {
         }
         audioUrlsRef.current = urls;
         currentUrlIndexRef.current = 0;
+        setCurrentAudioUrl(urls[0] || null);
 
         if (urls.length > 0) {
             const audio = player.current;
@@ -323,6 +345,8 @@ export const AudioProvider = ({ children }) => {
                 return;
             }
 
+            crossOriginFallbackAttempted.current = false;
+            audio.crossOrigin = 'anonymous';
             audio.src = urls[0];
             audio.load();
             if (startTime > 0) audio.currentTime = startTime;
@@ -333,6 +357,7 @@ export const AudioProvider = ({ children }) => {
                     console.error("[AudioContext] Playback failed:", err);
                     if (urls.length > 1) {
                         currentUrlIndexRef.current = 1;
+                        setCurrentAudioUrl(urls[1]);
                         audio.src = urls[1];
                         audio.load();
                         if (startTime > 0) audio.currentTime = startTime;
@@ -412,6 +437,7 @@ export const AudioProvider = ({ children }) => {
     const value = React.useMemo(() => ({
         activeSurah,
         audioData,
+        currentAudioUrl,
         isPlaying,
         currentTime,
         duration,
@@ -441,7 +467,7 @@ export const AudioProvider = ({ children }) => {
         repeatMode,
         setRepeatMode
     }), [
-        activeSurah, audioData, isPlaying, currentTime, duration, progress,
+        activeSurah, audioData, currentAudioUrl, isPlaying, currentTime, duration, progress,
         volume, isBuffering, bufferedProgress, isWaitingForInitialBuffer,
         currentAyahNumber, playFullSurah, playAyah, togglePlay, seek, skip,
         currentReciter, sleepTimer, sleepTimerRemaining, surahs,

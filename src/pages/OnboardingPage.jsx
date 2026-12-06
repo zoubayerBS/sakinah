@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { MapPin, Headphones, BookOpen, ChevronLeft, Check } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { MapPin, Headphones, Check } from 'lucide-react';
 import { tapLight, tapSuccess } from '../utils/haptics.js';
+import { quranAPI } from '../services/quran-api.js';
 
 const slides = [
     {
@@ -26,19 +27,32 @@ const slides = [
     }
 ];
 
-const reciters = [
-    { id: 'ar.alafasy', name: 'مشاري العفاسي' },
-    { id: 'ar.abdurrahmaansudais', name: 'عبدالرحمن السديس' },
-    { id: 'ar.mahermuaiqly', name: 'ماهر المعيقلي' },
-    { id: 'ar.husary', name: 'محمود خليل الحصري' },
-    { id: 'ar.minshawi', name: 'محمد صديق المنشاوي' },
-    { id: 'ar.abdulbasit', name: 'عبدالباسط عبدالصمد' },
-];
-
 export const OnboardingPage = ({ onComplete }) => {
     const [currentSlide, setCurrentSlide] = useState(0);
     const [city, setCity] = useState('Moknine');
-    const [selectedReciter, setSelectedReciter] = useState('ar.alafasy');
+    const [country, setCountry] = useState('Tunisia');
+    const [reciters, setReciters] = useState([]);
+    const [selectedReciter, setSelectedReciter] = useState('');
+    const [isLoadingReciters, setIsLoadingReciters] = useState(true);
+
+    useEffect(() => {
+        let isActive = true;
+        quranAPI.getReciters()
+            .then((items) => {
+                if (!isActive) return;
+                const availableReciters = Array.isArray(items) ? items : [];
+                setReciters(availableReciters);
+                const defaultReciter = availableReciters.find((reciter) =>
+                    /مشاري|afasy/i.test(`${reciter.name || ''} ${reciter.englishName || ''}`)
+                ) || availableReciters[0];
+                setSelectedReciter(defaultReciter?.identifier || '');
+            })
+            .finally(() => {
+                if (isActive) setIsLoadingReciters(false);
+            });
+
+        return () => { isActive = false; };
+    }, []);
 
     const handleNext = () => {
         tapLight();
@@ -46,11 +60,11 @@ export const OnboardingPage = ({ onComplete }) => {
             setCurrentSlide(prev => prev + 1);
         } else {
             tapSuccess();
-            // Save preferences
-            localStorage.setItem('onboarding-complete', 'true');
-            localStorage.setItem('user-city', city);
-            localStorage.setItem('preferred-reciter', selectedReciter);
-            onComplete();
+            onComplete({
+                city: city.trim() || 'Moknine',
+                country: country.trim() || 'Tunisia',
+                reciter: reciters.find((reciter) => reciter.identifier === selectedReciter) || null,
+            });
         }
     };
 
@@ -89,28 +103,47 @@ export const OnboardingPage = ({ onComplete }) => {
 
                 {/* Input (based on slide) */}
                 {slide.input === 'city' && (
-                    <input
-                        type="text"
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                        className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-2xl px-6 py-4 font-arabic text-lg text-center text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)]"
-                        placeholder="اسم المدينة..."
-                    />
+                    <div className="w-full space-y-3">
+                        <input
+                            type="text"
+                            value={city}
+                            onChange={(e) => setCity(e.target.value)}
+                            className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-2xl px-6 py-4 font-arabic text-lg text-center text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)]"
+                            placeholder="اسم المدينة..."
+                            aria-label="المدينة"
+                        />
+                        <input
+                            type="text"
+                            value={country}
+                            onChange={(e) => setCountry(e.target.value)}
+                            className="w-full bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-2xl px-6 py-4 font-arabic text-lg text-center text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)]"
+                            placeholder="البلد..."
+                            aria-label="البلد"
+                        />
+                    </div>
                 )}
 
                 {slide.input === 'reciter' && (
                     <div className="w-full space-y-2 max-h-[280px] overflow-y-auto custom-scrollbar">
-                        {reciters.map((r) => (
+                        {isLoadingReciters ? (
+                            <p className="py-4 text-center font-arabic text-sm text-[var(--color-text-tertiary)]">
+                                جاري تحميل القراء...
+                            </p>
+                        ) : reciters.length === 0 ? (
+                            <p className="py-4 text-center font-arabic text-sm text-[var(--color-text-tertiary)]">
+                                يمكنك اختيار القارئ لاحقاً من صفحة الاستماع
+                            </p>
+                        ) : reciters.map((r) => (
                             <button
-                                key={r.id}
-                                onClick={() => { tapLight(); setSelectedReciter(r.id); }}
-                                className={`w-full flex items-center justify-between px-5 py-4 rounded-2xl transition-all border ${selectedReciter === r.id
+                                key={r.identifier}
+                                onClick={() => { tapLight(); setSelectedReciter(r.identifier); }}
+                                className={`w-full flex items-center justify-between px-5 py-4 rounded-2xl transition-all border ${selectedReciter === r.identifier
                                         ? 'bg-[var(--color-accent)]/10 border-[var(--color-accent)]/30 text-[var(--color-accent)]'
                                         : 'bg-[var(--color-bg-secondary)] border-[var(--color-border)] text-[var(--color-text-primary)]'
                                     }`}
                             >
                                 <span className="font-arabic font-bold text-lg">{r.name}</span>
-                                {selectedReciter === r.id && <Check size={20} />}
+                                {selectedReciter === r.identifier && <Check size={20} />}
                             </button>
                         ))}
                     </div>
@@ -142,7 +175,6 @@ export const OnboardingPage = ({ onComplete }) => {
                 {!isLast && (
                     <button
                         onClick={() => {
-                            localStorage.setItem('onboarding-complete', 'true');
                             onComplete();
                         }}
                         className="w-full py-2 text-sm font-arabic text-[var(--color-text-tertiary)] hover:text-[var(--color-accent)] transition-colors"

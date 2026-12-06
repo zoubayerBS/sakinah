@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Loader2, ChevronDown, Check, Share2 } from 'lucide-react';
 import VerseShareModal from '../VerseShareModal.jsx';
+import { sanitizeTafsirHtml } from '../../utils/sanitize-html.js';
 
 const AyahDetailPanel = ({
     showVerseDetail,
@@ -175,7 +176,7 @@ const AyahDetailPanel = ({
                                 <div
                                     className="font-tafsir text-xl leading-loose text-justify opacity-90"
                                     dir="rtl"
-                                    dangerouslySetInnerHTML={{ __html: tafsirData?.text || 'لا يتوفر تفسير حالياً.' }}
+                                    dangerouslySetInnerHTML={{ __html: sanitizeTafsirHtml(tafsirData?.text || 'لا يتوفر تفسير حالياً.') }}
                                 />
                             </div>
 

@@ -6,7 +6,10 @@ const KEYS = {
     KHITMA: 'khitma_state',
     THEME: 'theme',
     AUDIO_STATE: 'quran_last_audio',
-    RECITER: 'quran_reciter'
+    RECITER: 'quran_reciter',
+    USER_CITY: 'user-city',
+    USER_LOCATION: 'user-location',
+    USER_COUNTRY: 'user-country'
 };
 
 // --- Migration Logic ---

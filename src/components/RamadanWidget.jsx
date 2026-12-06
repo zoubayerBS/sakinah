@@ -1,18 +1,18 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Moon, Utensils, Timer, Check, Flame } from 'lucide-react';
-import { usePrayerTimes } from '../hooks/usePrayerTimes.js';
 import { tapMedium, tapSuccess } from '../utils/haptics.js';
 import { getHijriDateParts } from '../utils/hijri-utils.js';
+import { getClockPartsInTimeZone, getDateKeyInTimeZone } from '../utils/time-utils.js';
 
-const RamadanWidget = () => {
-    const { timings, adjustment } = usePrayerTimes();
+const RamadanWidget = ({ prayerTimes }) => {
+    const { timings, adjustment, meta } = prayerTimes;
     const [fastingLog, setFastingLog] = useState(() => {
         try { return JSON.parse(localStorage.getItem('ramadan-fasting-log') || '{}'); }
         catch { return {}; }
     });
     const [countdown, setCountdown] = useState('');
 
-    const hijri = getHijriDateParts(adjustment);
+    const hijri = getHijriDateParts(adjustment, new Date(), meta?.timezone);
     const isRamadan = hijri.monthNumeric === 9;
     const ramadanDay = isRamadan ? hijri.dayNumeric : 0;
 
@@ -27,27 +27,25 @@ const RamadanWidget = () => {
 
         const updateCountdown = () => {
             const now = new Date();
-            const [h, m] = timings.Maghrib.split(':').map(Number);
-            const maghrib = new Date(now);
-            maghrib.setHours(h, m, 0, 0);
-
-            const diff = maghrib - now;
-            if (diff <= 0) {
+            const { hour, minute, second } = getClockPartsInTimeZone(now, meta?.timezone);
+            const [h, m] = timings.Maghrib.split(' ')[0].split(':').map(Number);
+            const diffSeconds = (h * 3600 + m * 60) - (hour * 3600 + minute * 60 + second);
+            if (diffSeconds <= 0) {
                 setCountdown('حان وقت الإفطار! 🎉');
                 return;
             }
-            const hours = Math.floor(diff / 3600000);
-            const mins = Math.floor((diff % 3600000) / 60000);
-            const secs = Math.floor((diff % 60000) / 1000);
+            const hours = Math.floor(diffSeconds / 3600);
+            const mins = Math.floor((diffSeconds % 3600) / 60);
+            const secs = diffSeconds % 60;
             setCountdown(`${hours}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`);
         };
 
         updateCountdown();
         const interval = setInterval(updateCountdown, 1000);
         return () => clearInterval(interval);
-    }, [timings?.Maghrib, isRamadan]);
+    }, [timings?.Maghrib, isRamadan, meta?.timezone]);
 
-    const todayKey = new Date().toISOString().split('T')[0];
+    const todayKey = getDateKeyInTimeZone(new Date(), meta?.timezone);
     const fastedToday = fastingLog[todayKey] === true;
     const totalFastDays = Object.values(fastingLog).filter(v => v === true).length;
 

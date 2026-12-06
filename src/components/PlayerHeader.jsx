@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowLeft, Bookmark, Share2, Headphones, LayoutList, AlignJustify } from 'lucide-react';
+import { ArrowLeft, Bookmark, Share2, Headphones, LayoutList, Download, Check, Loader2 } from 'lucide-react';
 
 export const PlayerHeader = ({
     surah,
@@ -8,7 +8,11 @@ export const PlayerHeader = ({
     onChangeReciter,
     isBookmarked,
     onToggleBookmark,
-    onTogglePlaylist
+    onTogglePlaylist,
+    onDownloadAudio,
+    isAudioCached,
+    isDownloadingAudio,
+    canDownloadAudio
 }) => {
     return (
         <header className="sticky top-0 z-[var(--z-fixed)] w-full bg-[var(--color-bg-secondary)] border-b border-[var(--color-border)] px-3 sm:px-6 pb-3 sm:pb-4 safe-top-header shadow-[var(--shadow-sm)] transition-colors">
@@ -49,6 +53,21 @@ export const PlayerHeader = ({
 
                 {/* Left: Actions */}
                 <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                    <button
+                        onClick={onDownloadAudio}
+                        disabled={!canDownloadAudio || isDownloadingAudio || isAudioCached}
+                        aria-label={isAudioCached ? 'التلاوة محفوظة للاستماع دون إنترنت' : 'تحميل التلاوة للاستماع دون إنترنت'}
+                        title={isAudioCached ? 'محفوظة دون إنترنت' : 'تحميل للاستماع دون إنترنت'}
+                        className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] hover:border-[var(--color-accent)] disabled:opacity-60"
+                    >
+                        {isDownloadingAudio ? (
+                            <Loader2 size={17} className="animate-spin text-[var(--color-accent)]" />
+                        ) : isAudioCached ? (
+                            <Check size={17} className="text-[var(--color-accent)]" />
+                        ) : (
+                            <Download size={17} className="text-[var(--color-text-secondary)]" />
+                        )}
+                    </button>
                     <button
                         onClick={onChangeReciter}
                         className="md:hidden w-9 h-9 flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] hover:border-[var(--color-accent)]"

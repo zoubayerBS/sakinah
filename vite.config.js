@@ -116,8 +116,8 @@ export default defineConfig({
                         }
                     },
                     {
-                        urlPattern: /^https:\/\/.*\.mp3quran\.net\/.*/i,
-                        handler: 'NetworkFirst',
+                        urlPattern: /^https:\/\/(?:(?:[^/]+\.)?mp3quran\.net|cdn\.islamic\.network|download\.quranicaudio\.com)\/.*/i,
+                        handler: 'CacheFirst',
                         options: {
                             cacheName: 'audio-cache',
                             expiration: {
