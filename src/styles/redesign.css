@@ -327,7 +327,7 @@ textarea:focus-visible {
 
 .sakina-mushaf-page-meta__juz strong {
   color: var(--color-accent);
-  font-family: "Amiri Quran", var(--font-arabic), serif;
+  font-family: inherit;
   font-size: 1.05rem;
   font-weight: 600;
 }
