@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { HomePage } from './pages/HomePage.jsx';
 import { PlayerPage } from './pages/PlayerPage.jsx';
 import { SettingsPage } from './pages/SettingsPage.jsx';
@@ -15,12 +15,15 @@ import { DBStatusToast } from './components/DBStatusToast.jsx';
 import { kvService } from './services/db.js';
 import { usePrayerTimes } from './hooks/usePrayerTimes.js';
 import { getClockPartsInTimeZone } from './utils/time-utils.js';
+import { normalizeKhitmaState, recordKhitmaPage } from './utils/khitma-utils.js';
 
 const AppContent = () => {
     const [currentPage, setCurrentPage] = useState('home');
     const [selectedSurah, setSelectedSurah] = useState(null);
     const [theme, setTheme] = useState('light');
     const [khitma, setKhitma] = useState(null);
+    const khitmaRef = useRef(null);
+    const [mushafStartPage, setMushafStartPage] = useState(null);
     const [autoNightMode, setAutoNightMode] = useState(false);
     const [preferencesLoaded, setPreferencesLoaded] = useState(false);
     const { setCurrentReciter } = useAudio();
@@ -41,8 +44,10 @@ const AppContent = () => {
                 if (savedTheme) setTheme(savedTheme);
 
                 // 3. Load Khitma
-                const savedKhitma = await getKhitmaState();
+                const savedKhitma = normalizeKhitmaState(await getKhitmaState());
+                khitmaRef.current = savedKhitma;
                 setKhitma(savedKhitma);
+                if (savedKhitma) await saveKhitmaState(savedKhitma);
 
                 // 4. Load auto night mode preference
                 const savedAutoNight = await kvService.get('autoNightMode');
@@ -110,15 +115,34 @@ const AppContent = () => {
         }
     };
 
-    const handleUpdateKhitma = async (newState) => {
-        setKhitma(newState);
-        await saveKhitmaState(newState);
-    };
+    const handleUpdateKhitma = useCallback(async (nextStateOrUpdater) => {
+        const currentState = khitmaRef.current;
+        const nextState = typeof nextStateOrUpdater === 'function'
+            ? nextStateOrUpdater(currentState)
+            : nextStateOrUpdater;
+        if (!nextState || nextState === currentState) return currentState;
 
-    const handleNavigate = (page) => {
+        khitmaRef.current = nextState;
+        setKhitma(nextState);
+        try {
+            await saveKhitmaState(nextState);
+        } catch (error) {
+            console.error('Could not save khitma progress:', error);
+        }
+        return nextState;
+    }, []);
+
+    const handleRecordKhitmaPage = useCallback((page) => {
+        handleUpdateKhitma((currentState) => recordKhitmaPage(currentState, page));
+    }, [handleUpdateKhitma]);
+
+    const handleNavigate = (page, options = {}) => {
         if (page !== 'reading') {
             setSelectedSurah(null);
         }
+        setMushafStartPage(page === 'mushaf' && Number.isInteger(options.page)
+            ? Math.max(1, Math.min(604, options.page))
+            : null);
         setCurrentPage(page);
         window.scrollTo({ top: 0, behavior: 'instant' });
     };
@@ -215,6 +239,8 @@ const AppContent = () => {
                         setTheme={handleSetTheme}
                         khitma={khitma}
                         onUpdateKhitma={handleUpdateKhitma}
+                        onRecordKhitmaPage={handleRecordKhitmaPage}
+                        initialPage={mushafStartPage}
                     />
                 )}
             </main>

@@ -37,14 +37,16 @@ export const formatSurahTitle = (name) => {
 export const generateKhitmaSchedule = (days = 30, startPage = 1) => {
     const TOTAL_PAGES = 604;
     const schedule = [];
+    const normalizedDays = Math.max(1, Math.min(TOTAL_PAGES, Number.parseInt(days, 10) || 30));
+    const normalizedStartPage = Math.max(1, Math.min(TOTAL_PAGES, Number.parseInt(startPage, 10) || 1));
 
     // We need to read exactly TOTAL_PAGES over the specified days
-    const basePagesPerDay = Math.floor(TOTAL_PAGES / days);
-    const remainder = TOTAL_PAGES % days;
+    const basePagesPerDay = Math.floor(TOTAL_PAGES / normalizedDays);
+    const remainder = TOTAL_PAGES % normalizedDays;
 
-    let currentPage = startPage;
+    let currentPage = normalizedStartPage;
 
-    for (let day = 1; day <= days; day++) {
+    for (let day = 1; day <= normalizedDays; day++) {
         // Distribute remainder pages early in the schedule
         const pagesToday = basePagesPerDay + (day <= remainder ? 1 : 0);
 

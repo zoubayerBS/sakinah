@@ -2,8 +2,9 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { BookOpen, ChevronRight, ChevronLeft, Search, Loader2, Bookmark, BookmarkCheck, Sun, Moon, Coffee, Layers, X, BookMarked, Hash, List, Type, Home, Minus, Plus, ChevronDown, Check } from 'lucide-react';
 import { quranAPI } from '../services/quran-api.js';
 import { surahPageMapping } from '../data/surah-pages.js';
-import { getKhitmaState, saveLastRead } from '../utils/storage-utils.js';
+import { saveLastRead } from '../utils/storage-utils.js';
 import { toArabicIndicDigits, formatSurahTitle, findJuzForPage } from '../utils/quran-utils.js';
+import { completeKhitmaWird, getKhitmaProgress } from '../utils/khitma-utils.js';
 import { tapTick, tapMedium, tapSuccess } from '../utils/haptics.js';
 import { sanitizeMushafHtml } from '../utils/sanitize-html.js';
 
@@ -54,17 +55,21 @@ const READING_MODES = {
     royal: { bg: 'var(--color-bg-primary)', text: 'var(--color-text-primary)', accent: 'var(--color-accent)', label: 'ملكي', icon: Layers },
 };
 
-const MushafPage = ({ onBack, theme, khitma, onUpdateKhitma }) => {
+const MushafPage = ({ onBack, theme, khitma, onUpdateKhitma, onRecordKhitmaPage, initialPage }) => {
     // Core state
     const [pageNumber, setPageNumber] = useState(() => {
-        // If Khitma is active in pages mode, resume from Khitma position
-        if (khitma?.isStarted && khitma.mode === 'pages' && khitma.lastReadPage > 0) {
-            return Math.min(604, khitma.lastReadPage + 1);
+        if (Number.isInteger(initialPage)) return Math.max(1, Math.min(604, initialPage));
+        if (khitma?.isStarted) {
+            if (Number.isInteger(khitma.lastReadPage)) return khitma.lastReadPage;
+            const activeDayIndex = khitma.activeDayIndex ?? khitma.currentDayIndex ?? 0;
+            const startPage = khitma.schedule?.[activeDayIndex]?.startPage || khitma.startPage;
+            if (Number.isInteger(startPage)) return Math.max(1, Math.min(604, startPage));
         }
         const saved = localStorage.getItem('mushaf-last-page');
         return saved ? parseInt(saved) : 1;
     });
     const [isLoading, setIsLoading] = useState(true);
+    const [loadedPageNumber, setLoadedPageNumber] = useState(null);
     const [isFontLoading, setIsFontLoading] = useState(true);
     const [pageInfo, setPageInfo] = useState(null);
     const [verses, setVerses] = useState([]);
@@ -130,92 +135,13 @@ const MushafPage = ({ onBack, theme, khitma, onUpdateKhitma }) => {
         localStorage.setItem('hifz-level', String(hifzLevel));
     }, [hifzLevel]);
 
-    // MushafPage Component Props: ({ onBack, theme, khitma, onUpdateKhitma })
+    // Khitma page views are recorded only after the requested Mushaf page loads.
 
-    // Automatic Khitma Progress Tracking — aligned with page position
-    const prevPageRef = useRef(pageNumber);
-    useEffect(() => {
-        if (!khitma?.isStarted || !onUpdateKhitma) {
-            prevPageRef.current = pageNumber;
-            return;
-        }
-
-        const prevPage = prevPageRef.current;
-        prevPageRef.current = pageNumber;
-
-        // Auto-advance logic for Khatmah-style daily schedule
-        if (pageNumber > prevPage && khitma.schedule && khitma.currentDayIndex !== undefined) {
-            const currentWird = khitma.schedule[khitma.currentDayIndex];
-
-            // Check if we just read past the end of the current wird
-            if (currentWird && !currentWird.isCompleted) {
-                // Determine if we crossed the end boundary. We need to handle wrap-around (endPage < startPage)
-                const crossedBoundary = (currentWird.startPage <= currentWird.endPage)
-                    ? (prevPage <= currentWird.endPage && pageNumber > currentWird.endPage)
-                    : (prevPage <= currentWird.endPage && pageNumber > currentWird.endPage) || (prevPage >= currentWird.startPage && pageNumber >= 1 && pageNumber < currentWird.startPage && prevPage > pageNumber);
-
-                if (crossedBoundary) {
-                    tapSuccess();
-                    const schedule = [...khitma.schedule];
-                    schedule[khitma.currentDayIndex] = {
-                        ...currentWird,
-                        isCompleted: true,
-                        completedAt: new Date().toISOString()
-                    };
-
-                    let nextDayIdx = khitma.currentDayIndex;
-                    if (nextDayIdx < schedule.length - 1) {
-                        nextDayIdx += 1;
-                    }
-
-                    onUpdateKhitma({
-                        ...khitma,
-                        schedule,
-                        currentDayIndex: nextDayIdx,
-                        lastReadPage: pageNumber
-                    });
-
-                    // Show a toast or notification in a real app, here haptics are enough
-                    return; // Early return so we don't trigger the generic update below twice
-                }
-            }
-
-            // Just update last read page if no boundary crossed
-            onUpdateKhitma({
-                ...khitma,
-                lastReadPage: pageNumber
-            });
-        }
-    }, [pageNumber, khitma, onUpdateKhitma]);
-
-    // Manual Khitma Progress Handler (kept as fallback for header button)
+    // Manual reading is recorded separately; normal page views are logged after the page loads.
     const handleFinishPortion = useCallback(() => {
         if (!khitma || !khitma.isStarted || !onUpdateKhitma || !khitma.schedule) return;
-
-        const currentDayIdx = khitma.currentDayIndex;
-        if (currentDayIdx === undefined) return;
-
-        const currentWird = khitma.schedule[currentDayIdx];
-        if (currentWird && !currentWird.isCompleted) {
-            tapSuccess();
-            const schedule = [...khitma.schedule];
-            schedule[currentDayIdx] = {
-                ...currentWird,
-                isCompleted: true,
-                completedAt: new Date().toISOString()
-            };
-
-            let nextDayIdx = currentDayIdx;
-            if (nextDayIdx < schedule.length - 1) {
-                nextDayIdx += 1;
-            }
-
-            onUpdateKhitma({
-                ...khitma,
-                schedule,
-                currentDayIndex: nextDayIdx
-            });
-        }
+        tapSuccess();
+        onUpdateKhitma((current) => completeKhitmaWird(current));
     }, [khitma, onUpdateKhitma]);
 
 
@@ -234,7 +160,9 @@ const MushafPage = ({ onBack, theme, khitma, onUpdateKhitma }) => {
     // Derived state
     const mode = READING_MODES[theme] || READING_MODES.light;
     const isDarkMode = theme === 'dark' || theme === 'royal';
-    const progressPercent = ((pageNumber / 604) * 100).toFixed(1);
+    const progressPercent = khitma?.isStarted
+        ? getKhitmaProgress(khitma).percentage
+        : ((pageNumber / 604) * 100).toFixed(1);
 
     // Find current juz
     const currentJuz = useMemo(() => findJuzForPage(pageNumber, JUZ_PAGES), [pageNumber]);
@@ -405,7 +333,10 @@ const MushafPage = ({ onBack, theme, khitma, onUpdateKhitma }) => {
             // Check preloaded cache first to avoid loading state
             if (preloadedPages[pageNumber]) {
                 await processPageData(preloadedPages[pageNumber]);
-                setIsLoading(false);
+                if (!isCancelled) {
+                    setLoadedPageNumber(pageNumber);
+                    setIsLoading(false);
+                }
                 return;
             }
 
@@ -414,6 +345,7 @@ const MushafPage = ({ onBack, theme, khitma, onUpdateKhitma }) => {
                 const data = await quranAPI.getMushafPage(pageNumber);
                 if (!isCancelled && data) {
                     await processPageData(data);
+                    if (!isCancelled) setLoadedPageNumber(pageNumber);
                 }
             } catch (err) {
                 console.error('Error fetching mushaf page:', err);
@@ -426,6 +358,11 @@ const MushafPage = ({ onBack, theme, khitma, onUpdateKhitma }) => {
         return () => { isCancelled = true; };
     }, [pageNumber]); // preloadedPages is stable or read from closure, but adding it might loop if not careful. 
     // Ideally we'd use a ref for cache, but here we trust the preload effect ran before.
+
+    useEffect(() => {
+        if (loadedPageNumber !== pageNumber || !khitma?.isStarted || !onRecordKhitmaPage) return;
+        onRecordKhitmaPage(pageNumber);
+    }, [loadedPageNumber, pageNumber, khitma?.isStarted, onRecordKhitmaPage]);
 
     // Preload adjacent pages
     useEffect(() => {

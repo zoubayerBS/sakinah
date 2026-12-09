@@ -33,7 +33,7 @@ const KhitmaHeader = ({ onBack, isStarted, currentStreak, completedKhitmas = 0, 
                 )}
 
                 {/* Streak Counter */}
-                {isStarted && (
+                {isStarted && currentStreak > 0 && (
                     <div className="flex items-center gap-1 sm:gap-3 bg-[var(--color-accent)]/10 px-2 sm:px-4 py-1.5 sm:py-2 rounded-2xl border border-[var(--color-accent)]/20 shadow-inner group shrink-0">
                         <Flame size={18} className="text-[var(--color-accent)] animate-pulse sm:w-4.5 sm:h-4.5 w-4 h-4" />
                         <span className="font-ui font-black text-base sm:text-lg text-[var(--color-accent)]">{currentStreak}</span>

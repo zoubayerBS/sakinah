@@ -8,6 +8,7 @@ import { getLastRead } from '../utils/storage-utils.js';
 import { useAudio } from '../context/AudioContext.jsx';
 import { getHijriDateParts } from '../utils/hijri-utils.js';
 import { getClockPartsInTimeZone } from '../utils/time-utils.js';
+import { getKhitmaProgress } from '../utils/khitma-utils.js';
 import { surahPageMapping } from '../data/surah-pages.js';
 import { tapLight } from '../utils/haptics.js';
 
@@ -176,11 +177,10 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
     }, [timings, now, meta?.timezone]);
 
     // Derived Khitma State
-    const currentWird = khitma?.isStarted && khitma?.schedule ? khitma.schedule[khitma.currentDayIndex] : null;
-    const scheduleLength = khitma?.schedule?.length || 1;
-    const progressPercentage = khitma?.isStarted && khitma?.schedule
-        ? Math.round((khitma.schedule.filter((d) => d.isCompleted).length / scheduleLength) * 100)
-        : 0;
+    const activeDayIndex = khitma?.activeDayIndex ?? khitma?.currentDayIndex;
+    const currentWird = khitma?.isStarted && khitma?.schedule ? khitma.schedule[activeDayIndex] : null;
+    const khitmaProgress = getKhitmaProgress(khitma);
+    const progressPercentage = khitma?.isStarted ? khitmaProgress.percentage : 0;
 
     return (
         <div
@@ -349,7 +349,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                             </h3>
                             <p className="font-arabic text-[11px] text-(--color-text-tertiary) truncate">
                                 {currentWird
-                                    ? `ورد اليوم: ص ${currentWird.startPage}-${currentWird.endPage}`
+                                    ? `${khitmaProgress.pagesRead}/604 صفحة · الورد ${currentWird.day}: ص ${currentWird.startPage}-${currentWird.endPage}`
                                     : 'صمّم وردك اليومي'}
                             </p>
                         </div>

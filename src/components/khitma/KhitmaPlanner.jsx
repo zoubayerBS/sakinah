@@ -1,5 +1,5 @@
 import React from 'react';
-import { Compass, Clock, Target, Hash } from 'lucide-react';
+import { Compass, Target, Hash } from 'lucide-react';
 
 const KhitmaPlanner = ({
     days,
@@ -19,11 +19,9 @@ const KhitmaPlanner = ({
     // Estimated end date
     const getEndDatePreview = () => {
         const end = new Date();
-        end.setDate(end.getDate() + Math.max(1, days));
+        end.setDate(end.getDate() + Math.max(1, days) - 1);
         return end.toLocaleDateString('ar-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
     };
-
-    const todayFormatted = new Date().toLocaleDateString('ar-u-nu-latn', { day: 'numeric', month: 'long' });
 
     return (
         <div className="animate-fade-in space-y-8">
@@ -48,9 +46,9 @@ const KhitmaPlanner = ({
                         <input
                             type="number"
                             min="1"
-                            max="1000"
+                            max="604"
                             value={days}
-                            onChange={(e) => setDays(Math.max(1, parseInt(e.target.value) || 30))}
+                            onChange={(e) => setDays(Math.min(604, Math.max(1, parseInt(e.target.value) || 30)))}
                             className="w-24 sm:w-32 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl py-3 sm:py-4 text-center font-ui font-black text-3xl sm:text-4xl text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent)]"
                         />
                         <span className="font-arabic font-bold text-xl sm:text-2xl text-[var(--color-text-secondary)]">يوماً</span>

@@ -1,23 +1,41 @@
-import React, { useState, useEffect } from 'react';
-import { Compass, Sparkles, PartyPopper, Share2, BookOpen, CheckCircle2 } from 'lucide-react';
-import { generateKhitmaSchedule } from '../utils/quran-utils.js';
-import { tapMedium, tapSuccess } from '../utils/haptics.js';
-
-
-// Import modular components
+import React, { useEffect, useState } from 'react';
+import { BookOpen, CheckCircle2, ChevronDown, ChevronUp, Clock3, PartyPopper, RotateCcw } from 'lucide-react';
+import { createKhitmaState, completeKhitmaWird, getKhitmaProgress, getKhitmaStreak, getWirdReadCount } from '../utils/khitma-utils.js';
+import { tapSuccess } from '../utils/haptics.js';
 import KhitmaHeader from '../components/khitma/KhitmaHeader.jsx';
 import KhitmaPlanner from '../components/khitma/KhitmaPlanner.jsx';
 
+const formatActivityTime = (value) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat('ar', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+    }).format(date);
+};
+
+const formatActivityLabel = (activity) => {
+    if (activity.type === 'page_viewed') return `تمت زيارة الصفحة ${activity.page}`;
+    if (activity.type === 'wird_completed') {
+        return activity.source === 'manual'
+            ? `تم تسجيل الورد ${activity.day} كاملاً يدوياً`
+            : `اكتمل الورد ${activity.day} بعد قراءة صفحاته`;
+    }
+    if (activity.type === 'wird_auto_completed') return `اكتمل الورد ${activity.day} بعد قراءة صفحاته`;
+    if (activity.type === 'khitma_started') return 'بدأت ختمة جديدة';
+    return 'تحديث التقدم';
+};
+
 export const KhitmaPage = ({ onBack, onNavigate, khitma, onUpdateKhitma }) => {
-    // Planning State
     const [localPlan, setLocalPlan] = useState({
         days: khitma?.days || 30,
         startPage: khitma?.startPage || 1,
     });
+    const [showSchedule, setShowSchedule] = useState(false);
+    const [showActivity, setShowActivity] = useState(true);
 
-    const [showCompletion, setShowCompletion] = useState(false);
-
-    // Sync localPlan from props
     useEffect(() => {
         if (khitma && !khitma.isStarted) {
             setLocalPlan({
@@ -27,251 +45,284 @@ export const KhitmaPage = ({ onBack, onNavigate, khitma, onUpdateKhitma }) => {
         }
     }, [khitma]);
 
-    // Check if entire Khitma is complete
-    useEffect(() => {
-        if (khitma?.isStarted && khitma?.schedule) {
-            const allCompleted = khitma.schedule.every(day => day.isCompleted);
-            if (allCompleted && !showCompletion) {
-                setShowCompletion(true);
-            }
-        }
-    }, [khitma, showCompletion]);
-
-    const updateKhitmaState = (updates) => {
+    const updateKhitmaState = (updater) => {
         if (!onUpdateKhitma) return;
-        const newState = {
-            ...khitma,
-            ...updates
-        };
-        onUpdateKhitma(newState);
+        onUpdateKhitma((current) => typeof updater === 'function'
+            ? updater(current)
+            : { ...(current || {}), ...updater });
     };
 
+    const progress = getKhitmaProgress(khitma);
+    const currentDayIndex = khitma?.currentDayIndex ?? 0;
+    const activeDayIndex = khitma?.activeDayIndex ?? currentDayIndex;
+    const currentWird = khitma?.schedule?.[activeDayIndex] || null;
+    const currentWirdPagesRead = getWirdReadCount(khitma, currentWird);
+    const isComplete = Boolean(khitma?.isStarted && progress.isComplete);
+    const isActive = Boolean(khitma?.isStarted && khitma?.schedule?.length && !isComplete);
+    const recentActivity = [...(khitma?.recentActivity || [])].reverse().slice(0, 12);
+
     const handleStart = () => {
-        const schedule = generateKhitmaSchedule(localPlan.days, localPlan.startPage);
-        updateKhitmaState({
-            isStarted: true,
-            days: localPlan.days,
-            startPage: localPlan.startPage,
-            schedule: schedule,
-            currentDayIndex: 0,
-            startDate: new Date().toISOString().split('T')[0],
-        });
+        updateKhitmaState(() => createKhitmaState(localPlan, khitma?.completedKhitmas || 0));
     };
 
     const handleReadWird = () => {
-        if (!khitma?.schedule || khitma.currentDayIndex === undefined) return;
-        const currentWird = khitma.schedule[khitma.currentDayIndex];
+        if (!currentWird || !onNavigate) return;
+        onNavigate('mushaf', { page: currentWird.startPage });
+    };
 
-        // Navigate to Mushaf at the start page of today's wird
-        if (onNavigate) {
-            onNavigate('mushaf', { page: currentWird.startPage });
-        }
+    const handleSelectWird = (index) => {
+        const selectedWird = khitma?.schedule?.[index];
+        if (!selectedWird || !onNavigate) return;
+        updateKhitmaState((current) => ({ ...current, activeDayIndex: index }));
+        onNavigate('mushaf', { page: selectedWird.startPage });
     };
 
     const handleMarkCompleted = () => {
-        if (!khitma?.schedule || khitma.currentDayIndex === undefined) return;
-
+        if (!currentWird) return;
         tapSuccess();
-        const currentDayIdx = khitma.currentDayIndex;
-        const schedule = [...khitma.schedule];
-
-        // Mark current day as completed
-        schedule[currentDayIdx] = {
-            ...schedule[currentDayIdx],
-            isCompleted: true,
-            completedAt: new Date().toISOString()
-        };
-
-        // Advance to next day if available
-        let nextDayIdx = currentDayIdx;
-        if (currentDayIdx < schedule.length - 1) {
-            nextDayIdx += 1;
-        }
-
-        updateKhitmaState({
-            schedule,
-            currentDayIndex: nextDayIdx
-        });
+        updateKhitmaState((current) => completeKhitmaWird(current, activeDayIndex));
     };
 
     const handleRestart = () => {
-        if (window.confirm('هل أنت متأكد من إعادة تعيين الختمة؟')) {
-            setShowCompletion(false);
-            updateKhitmaState({
-                isStarted: false,
-                schedule: [],
-                currentDayIndex: 0,
-                startDate: null,
-            });
-        }
+        if (!window.confirm('هل أنت متأكد من إعادة تعيين الختمة؟')) return;
+        updateKhitmaState((current) => ({
+            ...current,
+            isStarted: false,
+            isCompleted: false,
+            schedule: [],
+            currentDayIndex: 0,
+            activeDayIndex: 0,
+            readPages: [],
+            pageReadAt: {},
+            recentActivity: [],
+            lastReadPage: null,
+            lastReadAt: null,
+            completedAt: null,
+            startedAt: null,
+            startDate: null,
+        }));
     };
 
-    // Derived State
-    const hasValidSchedule = khitma?.schedule && khitma.schedule.length > 0;
-    const isActivelyReading = khitma?.isStarted && hasValidSchedule && !showCompletion;
-    const currentWird = hasValidSchedule ? khitma.schedule[khitma.currentDayIndex] : null;
+    const handleNewKhitma = () => {
+        updateKhitmaState((current) => ({
+            ...current,
+            isStarted: false,
+            isCompleted: false,
+            schedule: [],
+            currentDayIndex: 0,
+            activeDayIndex: 0,
+            readPages: [],
+            pageReadAt: {},
+            recentActivity: [],
+            lastReadPage: null,
+            lastReadAt: null,
+            completedAt: null,
+            startedAt: null,
+            startDate: null,
+        }));
+    };
 
-    const progressPercentage = hasValidSchedule
-        ? Math.round((khitma.schedule.filter(d => d.isCompleted).length / khitma.schedule.length) * 100)
+    const currentRangeProgress = currentWird
+        ? Math.round((currentWirdPagesRead / Math.max(1, currentWird.pagesCount)) * 100)
         : 0;
 
     return (
         <div className="sakina-page sakina-khitma min-h-[100dvh] pb-16 relative overflow-x-clip bg-[var(--color-bg-primary)]" dir="rtl">
-
             <KhitmaHeader
                 onBack={onBack}
-                isStarted={isActivelyReading}
-                currentStreak={0} // Streak logic simplified out
+                isStarted={Boolean(khitma?.isStarted)}
+                currentStreak={getKhitmaStreak(khitma)}
                 completedKhitmas={khitma?.completedKhitmas || 0}
-                progressPercentage={progressPercentage}
+                progressPercentage={progress.percentage}
             />
 
-            <main className="sakina-page-content relative max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8 sm:space-y-12">
-
-                {/* ─── COMPLETION CELEBRATION ─── */}
-                {showCompletion && (
-                    <div className="animate-fade-in-up">
-                        <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-3xl p-8 md:p-12 shadow-sm text-center space-y-8 relative overflow-hidden">
-                            <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-accent)]/5 via-transparent to-[var(--color-highlight)]/5"></div>
-
-                            <div className="relative z-10 space-y-6">
-                                <div className="w-24 h-24 mx-auto rounded-full bg-[var(--color-bg-tertiary)] flex items-center justify-center shadow-sm">
-                                    <PartyPopper size={48} className="text-white" />
-                                </div>
-                                <h2 className="font-arabic font-black text-2xl md:text-4xl text-[var(--color-text-primary)]">مبارك! أتممت الختمة 🎉</h2>
-                                <p className="font-arabic text-lg text-[var(--color-text-secondary)] max-w-md mx-auto">
-                                    تقبل الله منك وجعله في ميزان حسناتك
-                                </p>
-
-                                <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                                    <button
-                                        onClick={() => {
-                                            setShowCompletion(false);
-                                            updateKhitmaState({
-                                                isStarted: false,
-                                                schedule: [],
-                                                currentDayIndex: 0,
-                                                startDate: null,
-                                                completedKhitmas: (khitma?.completedKhitmas || 0) + 1,
-                                            });
-                                        }}
-                                        className="flex-1 py-5 bg-[var(--color-text-primary)] text-[var(--color-bg-primary)] rounded-2xl font-arabic font-black text-lg shadow-xl hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3"
-                                    >
-                                        ابدأ ختمة جديدة
-                                    </button>
-                                </div>
-                            </div>
+            <main className="sakina-page-content relative max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6 sm:space-y-8">
+                {isComplete && (
+                    <section className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-3xl p-8 text-center space-y-5 shadow-sm animate-fade-in-up">
+                        <div className="w-20 h-20 mx-auto rounded-3xl bg-[var(--color-highlight)]/10 text-[var(--color-highlight)] flex items-center justify-center">
+                            <PartyPopper size={40} />
                         </div>
-                    </div>
+                        <h2 className="font-arabic font-black text-2xl sm:text-3xl text-[var(--color-text-primary)]">مبارك! أتممت الختمة</h2>
+                        <p className="font-arabic text-[var(--color-text-secondary)]">تقبّل الله منك. سجّلنا الصفحات التي قرأتها وتاريخ إتمامها.</p>
+                        <div className="max-w-md mx-auto text-right">
+                            <ProgressBar value={progress.percentage} />
+                            <p className="mt-2 text-center font-arabic text-sm text-[var(--color-text-tertiary)]">{progress.pagesRead} من {progress.totalPages} صفحة</p>
+                        </div>
+                        <button
+                            onClick={handleNewKhitma}
+                            className="w-full max-w-md mx-auto py-4 bg-[var(--color-text-primary)] text-[var(--color-bg-primary)] rounded-2xl font-arabic font-black text-lg active:scale-95 transition-all"
+                        >
+                            ابدأ ختمة جديدة
+                        </button>
+                    </section>
                 )}
 
-                {/* ─── PLANNER (Not Started or Invalid Data) ─── */}
-                {!isActivelyReading && !showCompletion && (
-                    <div className="animate-fade-in-up">
-                        <KhitmaPlanner
-                            days={localPlan.days}
-                            setDays={(val) => setLocalPlan(p => ({ ...p, days: val }))}
-                            startPage={localPlan.startPage}
-                            setStartPage={(val) => setLocalPlan(p => ({ ...p, startPage: val }))}
-                            handleStart={handleStart}
-                        />
-                    </div>
+                {!isActive && !isComplete && (
+                    <KhitmaPlanner
+                        days={localPlan.days}
+                        setDays={(days) => setLocalPlan((plan) => ({ ...plan, days }))}
+                        startPage={localPlan.startPage}
+                        setStartPage={(startPage) => setLocalPlan((plan) => ({ ...plan, startPage }))}
+                        handleStart={handleStart}
+                    />
                 )}
 
-                {/* ─── ACTIVE KHITMA (Today's Wird) ─── */}
-                {isActivelyReading && currentWird && (
-                    <div className="animate-fade-in space-y-12">
-
-                        <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-3xl p-5 sm:p-6 md:p-10 shadow-sm space-y-6 sm:space-y-8 relative overflow-hidden group">
-
-                            <div className="flex items-center justify-between border-b border-black/5 dark:border-white/5 pb-4 sm:pb-6">
-                                <div className="flex items-center gap-3 sm:gap-4">
-                                    <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl bg-[var(--color-highlight)]/10 text-[var(--color-highlight)] flex items-center justify-center">
-                                        <BookOpen size={24} className="sm:w-7 sm:h-7" />
-                                    </div>
-                                    <div>
-                                        <h4 className="font-arabic font-black text-2xl sm:text-3xl text-[var(--color-text-primary)]">ورد اليوم</h4>
-                                        <p className="text-xs sm:text-sm font-arabic font-bold text-[var(--color-text-tertiary)] mt-1">
-                                            اليوم {currentWird.day} من {khitma.days}
-                                        </p>
-                                    </div>
+                {(isActive || isComplete) && khitma?.schedule?.length > 0 && (
+                    <>
+                        {isActive && currentWird && (
+                            <>
+                        <section className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
+                            <div className="flex flex-wrap items-center justify-between gap-4">
+                                <div>
+                                    <p className="font-arabic text-sm text-[var(--color-text-tertiary)]">التقدم المباشر</p>
+                                    <h2 className="font-arabic font-black text-2xl sm:text-3xl text-[var(--color-text-primary)]">
+                                        {progress.pagesRead} <span className="text-lg font-bold text-[var(--color-text-secondary)]">/ {progress.totalPages} صفحة</span>
+                                    </h2>
                                 </div>
-                                <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-full border-4 border-[var(--color-border)] flex items-center justify-center">
-                                    <span className="font-ui font-black text-lg sm:text-xl text-[var(--color-text-secondary)]">{progressPercentage}%</span>
+                                <span className="font-ui font-black text-3xl text-[var(--color-accent)]">{progress.percentage}%</span>
+                            </div>
+                            <ProgressBar value={progress.percentage} />
+                            <div className="grid grid-cols-2 gap-3 text-center">
+                                <Metric label="آخر صفحة زرتها" value={khitma.lastReadPage || currentWird.startPage} />
+                                <Metric label="الصفحات المتبقية" value={progress.totalPages - progress.pagesRead} />
+                            </div>
+                        </section>
+
+                        <section className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
+                            <div className="flex items-center justify-between gap-4">
+                                <div>
+                                    <p className="font-arabic text-sm font-bold text-[var(--color-text-tertiary)]">الورد المحدد</p>
+                                    <h3 className="font-arabic font-black text-2xl text-[var(--color-text-primary)]">الورد {currentWird.day}</h3>
                                 </div>
+                                <div className="text-left font-ui font-black text-xl text-[var(--color-accent)]">{currentWirdPagesRead}/{currentWird.pagesCount}</div>
                             </div>
 
-                            <div className="bg-black/5 dark:bg-white/5 rounded-2xl p-5 sm:p-8 text-center space-y-4">
-                                <p className="font-arabic font-bold text-base sm:text-lg text-[var(--color-text-secondary)]">نطاق القراءة</p>
-                                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
-                                    <div className="space-y-1">
-                                        <p className="font-arabic text-xs sm:text-sm opacity-60">الورد يبدأ من</p>
-                                        <p className="font-arabic font-black text-xl sm:text-2xl text-[var(--color-accent)]">صفحة {currentWird.startPage}</p>
-                                    </div>
-                                    <div className="w-12 h-px sm:w-px sm:h-8 bg-black/10 dark:bg-white/20"></div>
-                                    <div className="space-y-1">
-                                        <p className="font-arabic text-xs sm:text-sm opacity-60">إلى غاية</p>
-                                        <p className="font-arabic font-black text-xl sm:text-2xl text-[var(--color-text-primary)]">صفحة {currentWird.endPage}</p>
-                                    </div>
-                                </div>
-                                <div className="pt-4 mt-4 border-t border-black/5 dark:border-white/5 mx-auto max-w-xs">
-                                    <p className="font-arabic font-bold text-sm text-[var(--color-text-tertiary)]">
-                                        الإجمالي: {currentWird.pagesCount} صفحات
-                                    </p>
-                                </div>
+                            <div className="flex items-center justify-between font-arabic text-sm text-[var(--color-text-secondary)]">
+                                <span>صفحة {currentWird.startPage} — {currentWird.endPage}</span>
+                                <span>{currentRangeProgress}%</span>
                             </div>
+                            <ProgressBar value={currentRangeProgress} />
 
-                            <div className="flex flex-col gap-3 sm:gap-4">
-                                <button
-                                    onClick={handleReadWird}
-                                    className="w-full py-4 sm:py-5 bg-[var(--color-text-primary)] text-[var(--color-bg-primary)] rounded-2xl font-arabic font-black text-lg sm:text-xl shadow-md hover:scale-[1.02] active:scale-95 transition-all flex items-center justify-center gap-3"
-                                >
-                                    <BookOpen size={20} className="sm:w-6 sm:h-6" />
-                                    اقرأ الورد الآن
-                                </button>
+                            <button
+                                onClick={handleReadWird}
+                                className="w-full py-4 bg-[var(--color-text-primary)] text-[var(--color-bg-primary)] rounded-2xl font-arabic font-black text-lg active:scale-95 transition-all flex items-center justify-center gap-3"
+                            >
+                                <BookOpen size={21} />
+                                اقرأ الورد في المصحف
+                            </button>
+                            <button
+                                onClick={handleMarkCompleted}
+                                className="w-full py-3 bg-[var(--color-accent)]/10 text-[var(--color-accent)] border border-[var(--color-accent)]/20 rounded-2xl font-arabic font-bold active:scale-95 transition-all flex items-center justify-center gap-2"
+                            >
+                                <CheckCircle2 size={19} />
+                                سجّلت قراءة هذا الورد على الورق
+                            </button>
+                            <p className="text-center text-xs font-arabic text-[var(--color-text-tertiary)]">تُحتسب صفحات المصحف تلقائياً عند فتحها، ويمكنك تسجيل الورد يدوياً إذا قرأته في مصحف ورقي.</p>
+                        </section>
+                            </>
+                        )}
 
-                                <button
-                                    onClick={handleMarkCompleted}
-                                    className="w-full py-4 sm:py-5 bg-[var(--color-accent)]/10 text-[var(--color-accent)] border border-[var(--color-accent)]/20 rounded-2xl font-arabic font-black text-base sm:text-lg hover:bg-[var(--color-accent)]/20 active:scale-95 transition-all flex items-center justify-center gap-3"
-                                >
-                                    <CheckCircle2 size={20} className="sm:w-6 sm:h-6" />
-                                    قرأته من المصحف الورقي
-                                </button>
-                            </div>
+                        <section className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-3xl p-5 sm:p-7 shadow-sm">
+                            <button
+                                onClick={() => setShowActivity((visible) => !visible)}
+                                className="w-full flex items-center justify-between text-right"
+                            >
+                                <span className="flex items-center gap-2 font-arabic font-black text-lg text-[var(--color-text-primary)]">
+                                    <Clock3 size={19} className="text-[var(--color-accent)]" /> سجل القراءة
+                                </span>
+                                {showActivity ? <ChevronUp size={19} /> : <ChevronDown size={19} />}
+                            </button>
+                            {showActivity && (
+                                recentActivity.length ? (
+                                    <ol className="mt-5 space-y-3">
+                                        {recentActivity.map((activity, index) => (
+                                            <li key={`${activity.at}-${activity.type}-${index}`} className="flex items-center justify-between gap-4 border-b border-[var(--color-border)] pb-3 last:border-0 last:pb-0">
+                                                <span className="font-arabic text-sm text-[var(--color-text-secondary)]">{formatActivityLabel(activity)}</span>
+                                                <time className="shrink-0 font-ui text-xs text-[var(--color-text-tertiary)]">{formatActivityTime(activity.at)}</time>
+                                            </li>
+                                        ))}
+                                    </ol>
+                                ) : (
+                                    <p className="mt-4 font-arabic text-sm text-[var(--color-text-tertiary)]">ستظهر هنا الصفحات التي تفتحها في المصحف.</p>
+                                )
+                            )}
+                        </section>
 
-                            <p className="text-center text-[11px] font-arabic text-[var(--color-text-tertiary)] opacity-60 pt-2">
-                                💡 إذا قرأت الورد داخل التطبيق، سيتم تعليمه كمقروء تلقائياً عند تجاوز الصفحة {currentWird.endPage}.
-                            </p>
-                        </div>
+                        <section className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-3xl p-5 sm:p-7 shadow-sm">
+                            <button
+                                onClick={() => setShowSchedule((visible) => !visible)}
+                                className="w-full flex items-center justify-between text-right"
+                            >
+                                <span className="font-arabic font-black text-lg text-[var(--color-text-primary)]">سجل الأوراد والصفحات</span>
+                                {showSchedule ? <ChevronUp size={19} /> : <ChevronDown size={19} />}
+                            </button>
+                            {showSchedule && (
+                                <ol className="mt-5 max-h-[420px] overflow-y-auto space-y-2">
+                                    {khitma.schedule.map((wird, index) => {
+                                        const pagesRead = getWirdReadCount(khitma, wird);
+                                        const isCurrent = index === activeDayIndex;
+                                        return (
+                                            <li key={wird.day} className={`flex items-center justify-between gap-3 rounded-xl px-3 py-3 ${isCurrent ? 'bg-[var(--color-accent)]/10' : 'bg-[var(--color-bg-tertiary)]/60'}`}>
+                                                <div>
+                                                    <p className="font-arabic font-bold text-sm text-[var(--color-text-primary)]">الورد {wird.day} · ص {wird.startPage}–{wird.endPage}</p>
+                                                    <p className="font-arabic text-xs text-[var(--color-text-tertiary)]">
+                                                        {pagesRead} من {wird.pagesCount} صفحة
+                                                        {wird.completedAt ? ` · ${formatActivityTime(wird.completedAt)}` : ''}
+                                                    </p>
+                                                </div>
+                                                <div className="flex items-center gap-3">
+                                                    <span className={`font-arabic text-xs font-bold ${wird.isCompleted ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-tertiary)]'}`}>
+                                                        {wird.isCompleted ? 'مكتمل' : `${Math.round((pagesRead / Math.max(1, wird.pagesCount)) * 100)}%`}
+                                                    </span>
+                                                    {!wird.isCompleted && (
+                                                        <button
+                                                            onClick={() => handleSelectWird(index)}
+                                                            className="rounded-lg bg-[var(--color-accent)]/10 px-3 py-1.5 font-arabic text-xs font-bold text-[var(--color-accent)]"
+                                                        >
+                                                            اقرأه
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </li>
+                                        );
+                                    })}
+                                </ol>
+                            )}
+                        </section>
 
-                        {/* Reset Plan */}
-                        <div className="pt-8 flex justify-center">
+                        {isActive && (
                             <button
                                 onClick={handleRestart}
-                                className="px-6 py-2 rounded-xl border border-dashed border-[var(--color-error)]/30 text-[var(--color-error)] font-arabic font-bold text-sm hover:bg-[var(--color-error)]/10 transition-all"
+                                className="mx-auto flex items-center gap-2 rounded-xl border border-dashed border-[var(--color-error)]/30 px-5 py-3 font-arabic text-sm font-bold text-[var(--color-error)] hover:bg-[var(--color-error)]/10 transition-all"
                             >
-                                تعديل أو إلغاء خطة الختمة
+                                <RotateCcw size={16} /> تعديل الخطة أو إعادة ضبطها
                             </button>
-                        </div>
-                    </div>
+                        )}
+                    </>
                 )}
-
-                {/* Footer Spiritual Message */}
-                <div className="pt-10 flex flex-col items-center text-center space-y-8">
-                    <div className="w-px h-16 bg-gradient-to-b from-[var(--color-accent)]/30 to-transparent"></div>
-                    <div className="max-w-[85%] mx-auto relative">
-                        <div className="absolute -top-8 left-1/2 -translate-x-1/2 text-4xl text-[var(--color-highlight)]/20 font-arabic">"</div>
-                        <p className="font-arabic text-[var(--color-text-secondary)] italic leading-relaxed text-lg md:text-xl opacity-90">
-                            "يقال لصاحب القرآن اقرأ وارتق ورتل كما كنت ترتل في الدنيا فإن منزلتك عند آخر آية تقرؤها"
-                        </p>
-                        <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-4xl text-[var(--color-highlight)]/20 font-arabic rotate-180">"</div>
-                    </div>
-                    <div className="flex items-center gap-3 text-[var(--color-accent)] bg-[var(--color-accent)]/5 px-6 py-2 rounded-full border border-[var(--color-accent)]/10">
-                        <Sparkles size={16} className="animate-pulse" />
-                        <span className="text-xs font-arabic font-bold">رزقكم الله القبول</span>
-                    </div>
-                </div>
             </main>
         </div>
     );
 };
+
+const ProgressBar = ({ value }) => (
+    <div
+        className="h-3 w-full overflow-hidden rounded-full bg-[var(--color-bg-tertiary)]"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={value}
+        aria-label="نسبة تقدم الختمة"
+    >
+        <div className="h-full rounded-full bg-[var(--color-accent)] transition-[width] duration-500" style={{ width: `${value}%` }} />
+    </div>
+);
+
+const Metric = ({ label, value }) => (
+    <div className="rounded-2xl bg-[var(--color-bg-tertiary)] p-3">
+        <p className="font-arabic text-xs text-[var(--color-text-tertiary)]">{label}</p>
+        <p className="mt-1 font-ui font-black text-lg text-[var(--color-text-primary)]">{value}</p>
+    </div>
+);
+
+export default KhitmaPage;

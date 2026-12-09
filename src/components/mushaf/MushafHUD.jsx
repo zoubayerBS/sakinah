@@ -1,5 +1,6 @@
 import React from 'react';
 import { Home, Bookmark, BookmarkCheck, CheckCircle2, List, ChevronRight, ChevronLeft, Minus, Plus } from 'lucide-react';
+import { getWirdReadCount } from '../../utils/khitma-utils.js';
 
 /**
  * MushafHUD — immersive floating controls (replaces the old 2-row navbar).
@@ -38,7 +39,9 @@ const MushafHUD = ({
     setFontScale,
     progressPercent
 }) => {
-    const currentWird = khitma?.isStarted && khitma?.schedule ? khitma.schedule[khitma.currentDayIndex] : null;
+    const activeDayIndex = khitma?.activeDayIndex ?? khitma?.currentDayIndex;
+    const currentWird = khitma?.isStarted && khitma?.schedule ? khitma.schedule[activeDayIndex] : null;
+    const currentWirdReadCount = getWirdReadCount(khitma, currentWird);
     const pageLabel = `صفحة ${toArabicIndicDigits ? toArabicIndicDigits(pageNumber) : pageNumber}`;
 
     // Swallow taps (never bubble to the page container) + keep the HUD alive
@@ -116,8 +119,9 @@ const MushafHUD = ({
                             </span>
                         ) : (
                             <div className="flex items-center gap-1">
-                                <span className="text-[9px] font-arabic opacity-70 leading-tight whitespace-nowrap" style={{ color: mode.text }}>
+                                <span className="flex flex-col text-[9px] font-arabic opacity-70 leading-tight whitespace-nowrap" style={{ color: mode.text }}>
                                     ورد: ص {currentWird.startPage}-{currentWird.endPage}
+                                    <span>{currentWirdReadCount}/{currentWird.pagesCount} صفحة</span>
                                 </span>
                                 <button
                                     onClick={onFinishPortion}
