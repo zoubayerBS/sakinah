@@ -4,6 +4,7 @@ import { quranAPI } from '../services/quran-api.js';
 import { DailyAyah } from '../components/DailyAyah.jsx';
 import QuickSurahsCard from '../components/QuickSurahsCard.jsx';
 import RamadanWidget from '../components/RamadanWidget.jsx';
+import { MoonPhaseCard } from '../components/MoonPhaseCard.jsx';
 import { getLastRead } from '../utils/storage-utils.js';
 import { useAudio } from '../context/AudioContext.jsx';
 import { getHijriDateParts } from '../utils/hijri-utils.js';
@@ -243,6 +244,8 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                         </span>
                     </button>
                 </header>
+
+                <MoonPhaseCard date={now} hijriDate={hijriDate} />
 
                 {/* ─── 2. NEXT PRAYER LIVE BANNER (FULL WIDTH) ─── */}
                 <button
