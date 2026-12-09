@@ -182,11 +182,20 @@ export const MoonPhaseCard = ({ date, hijriDate, observer }) => {
 
     return (
         <section
-            className="relative isolate overflow-hidden rounded-[28px] px-5 py-4 sm:px-6 sm:py-5 text-right shadow-sm"
+            className="sakina-home__moon-card relative isolate overflow-hidden px-5 py-4 sm:px-6 sm:py-5 text-right shadow-sm"
             style={{ background: 'linear-gradient(128deg, #111a2b 0%, #192840 58%, #263b55 100%)' }}
             aria-label={`القمر اليوم: ${phaseName}`}
             dir="rtl"
         >
+            <div
+                aria-hidden="true"
+                className="sakina-home__gooey-shapes sakina-home__gooey-shapes--moon"
+                style={{ filter: 'url(#sakina-home-gooey-filter)' }}
+            >
+                <span className="sakina-home__gooey-main" />
+                <span className="sakina-home__gooey-bubble" />
+                <span className="sakina-home__gooey-drop" />
+            </div>
             <div className="pointer-events-none absolute -left-8 -top-16 h-40 w-40 rounded-full border border-white/[0.07]" />
             <div className="pointer-events-none absolute -left-1 top-4 h-1 w-1 rounded-full bg-white/70" />
             <div className="pointer-events-none absolute left-20 top-7 h-1.5 w-1.5 rounded-full bg-[#f3dfad]/80" />

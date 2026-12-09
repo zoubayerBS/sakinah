@@ -199,6 +199,21 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
             onTouchEnd={handleTouchEnd}
             dir="rtl"
         >
+            <svg aria-hidden="true" className="pointer-events-none absolute h-0 w-0" focusable="false">
+                <defs>
+                    <filter id="sakina-home-gooey-filter" x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
+                        <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="goo-blur" />
+                        <feColorMatrix
+                            in="goo-blur"
+                            mode="matrix"
+                            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8"
+                            result="goo-shape"
+                        />
+                        <feComposite in="SourceGraphic" in2="goo-shape" operator="atop" />
+                    </filter>
+                </defs>
+            </svg>
+
             {/* Pull-to-Refresh Indicator */}
             {(pullDistance > 0 || isRefreshing) && (
                 <div
@@ -257,9 +272,18 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                 {/* ─── 2. NEXT PRAYER LIVE BANNER (FULL WIDTH) ─── */}
                 <button
                     onClick={() => { tapLight(); onNavigate('prayer'); }}
-                    className="sakina-home__prayer-card w-full bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) rounded-3xl p-4 sm:p-5 shadow-sm transition-all text-right active:scale-[0.99] group"
+                    className="sakina-home__prayer-card relative isolate w-full overflow-hidden bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) rounded-3xl p-4 sm:p-5 shadow-sm transition-all text-right active:scale-[0.99] group"
                 >
-                    <div className="flex items-center justify-between gap-3">
+                    <div
+                        aria-hidden="true"
+                        className="sakina-home__gooey-shapes sakina-home__gooey-shapes--prayer"
+                        style={{ filter: 'url(#sakina-home-gooey-filter)' }}
+                    >
+                        <span className="sakina-home__gooey-main" />
+                        <span className="sakina-home__gooey-bubble" />
+                        <span className="sakina-home__gooey-drop" />
+                    </div>
+                    <div className="relative z-10 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <div className="w-11 h-11 rounded-2xl bg-(--color-accent)/12 text-(--color-accent) flex items-center justify-center shrink-0">
                                 <Clock size={20} />
@@ -309,6 +333,15 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                         onClick={() => { tapLight(); onNavigate('mushaf'); }}
                         className="sakina-home__mushaf-card row-span-2 relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-(--color-text-primary) text-(--color-bg-primary) shadow-md hover:opacity-95 active:scale-[0.98] transition-all flex flex-col justify-between text-right min-h-[210px] sm:min-h-[230px]"
                     >
+                        <div
+                            aria-hidden="true"
+                            className="sakina-home__gooey-shapes sakina-home__gooey-shapes--mushaf"
+                            style={{ filter: 'url(#sakina-home-gooey-filter)' }}
+                        >
+                            <span className="sakina-home__gooey-main" />
+                            <span className="sakina-home__gooey-bubble" />
+                            <span className="sakina-home__gooey-drop" />
+                        </div>
                         <div className="absolute -bottom-6 -left-6 w-28 h-28 rounded-full bg-(--color-accent)/25 blur-2xl pointer-events-none" />
 
                         <div className="flex items-center justify-between w-full relative z-10">
@@ -340,7 +373,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                     {/* Top-Left Stacked Tile: Khitma */}
                     <button
                         onClick={() => { tapLight(); onNavigate('khitma'); }}
-                        className="sakina-home__quick-card rounded-3xl p-4 bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) shadow-sm active:scale-[0.98] transition-all flex flex-col justify-between text-right min-h-[100px]"
+                        className="sakina-home__quick-card sakina-home__quick-card--khitma rounded-3xl p-4 bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) shadow-sm active:scale-[0.98] transition-all flex flex-col justify-between text-right min-h-[100px]"
                     >
                         <div className="flex items-center justify-between gap-2 w-full">
                             <div className="w-8 h-8 rounded-xl bg-(--color-accent)/10 text-(--color-accent) flex items-center justify-center shrink-0">
@@ -377,7 +410,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                     {/* Bottom-Left Stacked Tile: Adhkar */}
                     <button
                         onClick={() => { tapLight(); onNavigate('adhkar'); }}
-                        className="sakina-home__quick-card rounded-3xl p-4 bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) shadow-sm active:scale-[0.98] transition-all flex flex-col justify-between text-right min-h-[100px]"
+                        className="sakina-home__quick-card sakina-home__quick-card--adhkar rounded-3xl p-4 bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) shadow-sm active:scale-[0.98] transition-all flex flex-col justify-between text-right min-h-[100px]"
                     >
                         <div className="flex items-center justify-between gap-2 w-full">
                             <div className="w-8 h-8 rounded-xl bg-(--color-highlight)/12 text-(--color-highlight) flex items-center justify-center shrink-0">
