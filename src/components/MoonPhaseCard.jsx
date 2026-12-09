@@ -1,5 +1,7 @@
-import React, { useId } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { getMoonIllumination } from 'suncalc';
+import moonColorUrl from '@toppk/lalune/assets/moon-color-2k.jpg?url';
+import moonHeightUrl from '@toppk/lalune/assets/moon-height-2k.png?url';
 
 const MOON_PHASES_AR = [
     'المحاق',
@@ -85,7 +87,100 @@ const MoonGlyph = ({ phase, waxing }) => {
     );
 };
 
-export const MoonPhaseCard = ({ date, hijriDate }) => {
+const Moon3D = ({ date, observer, phase, waxing }) => {
+    const containerRef = useRef(null);
+    const moonRef = useRef(null);
+    const dateRef = useRef(date);
+    const [isReady, setIsReady] = useState(false);
+    const latitude = observer?.latitude;
+    const longitude = observer?.longitude;
+
+    useEffect(() => {
+        dateRef.current = date;
+        try {
+            moonRef.current?.update({ date });
+        } catch (error) {
+            console.warn('The 3D moon could not be updated.', error);
+        }
+    }, [date]);
+
+    useEffect(() => {
+        let cancelled = false;
+        let moon = null;
+        let idleId = null;
+        let timeoutId = null;
+
+        setIsReady(false);
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !containerRef.current) {
+            return () => {};
+        }
+
+        const mountMoon = async () => {
+            try {
+                const { MoonView } = await import('@toppk/lalune');
+                if (cancelled || !containerRef.current) return;
+
+                moon = new MoonView(containerRef.current, {
+                    observer: { latitude, longitude, elevation: 0 },
+                    date: dateRef.current,
+                    textureUrl: moonColorUrl,
+                    heightUrl: moonHeightUrl,
+                    orientation: 'horizon',
+                    sky: false,
+                    darkSide: 0.008,
+                    tint: '#F5F0E5',
+                    pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+                });
+                moonRef.current = moon;
+                await moon.ready;
+                if (cancelled) {
+                    moon.dispose();
+                    return;
+                }
+                moon.update({ date: dateRef.current });
+                setIsReady(true);
+            } catch (error) {
+                moon?.dispose();
+                if (moonRef.current === moon) moonRef.current = null;
+                if (!cancelled) {
+                    console.warn('The 3D moon could not be loaded; using the lightweight moon icon.', error);
+                    setIsReady(false);
+                }
+            }
+        };
+
+        if (typeof window.requestIdleCallback === 'function') {
+            idleId = window.requestIdleCallback(mountMoon, { timeout: 900 });
+        } else {
+            timeoutId = window.setTimeout(mountMoon, 180);
+        }
+
+        return () => {
+            cancelled = true;
+            if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
+                window.cancelIdleCallback(idleId);
+            }
+            if (timeoutId !== null) window.clearTimeout(timeoutId);
+            moon?.dispose();
+            if (moonRef.current === moon) moonRef.current = null;
+        };
+    }, [latitude, longitude]);
+
+    return (
+        <div className="relative grid h-24 w-24 shrink-0 place-items-center sm:h-28 sm:w-28" aria-hidden="true">
+            <div className="absolute inset-1 rounded-full border border-white/[0.09]" />
+            <div className="absolute inset-3 rounded-full border border-white/[0.06]" />
+            <div className="absolute h-20 w-20 rounded-full bg-[#f3dfad]/10 blur-xl sm:h-24 sm:w-24" />
+            <div
+                ref={containerRef}
+                className={`absolute inset-0 z-10 transition-opacity duration-700 ${isReady ? 'opacity-100' : 'opacity-0'}`}
+            />
+            {!isReady && <MoonGlyph phase={phase} waxing={waxing} />}
+        </div>
+    );
+};
+
+export const MoonPhaseCard = ({ date, hijriDate, observer }) => {
     const { phase, fraction, waxing } = getMoonIllumination(date);
     const phaseName = MOON_PHASES_AR[Math.round(phase * 8) % 8];
     const illumination = new Intl.NumberFormat('ar', { maximumFractionDigits: 0 }).format(fraction * 100);
@@ -124,12 +219,7 @@ export const MoonPhaseCard = ({ date, hijriDate }) => {
                     </div>
                 </div>
 
-                <div className="relative grid h-24 w-24 shrink-0 place-items-center sm:h-28 sm:w-28" aria-hidden="true">
-                    <div className="absolute inset-1 rounded-full border border-white/[0.09]" />
-                    <div className="absolute inset-3 rounded-full border border-white/[0.06]" />
-                    <div className="absolute h-20 w-20 rounded-full bg-[#f3dfad]/10 blur-xl sm:h-24 sm:w-24" />
-                    <MoonGlyph phase={phase} waxing={waxing} />
-                </div>
+                <Moon3D date={date} observer={observer} phase={phase} waxing={waxing} />
             </div>
         </section>
     );

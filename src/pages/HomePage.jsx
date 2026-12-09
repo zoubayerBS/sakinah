@@ -56,7 +56,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
     });
 
     const { activeSurah, isPlaying } = useAudio();
-    const { timings, city, adjustment, loading: prayerLoading, meta } = prayerTimes;
+    const { timings, city, adjustment, coordinates, loading: prayerLoading, meta } = prayerTimes;
 
     // Pull-to-refresh state
     const [isRefreshing, setIsRefreshing] = useState(false);
@@ -126,6 +126,13 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
 
     // Derived values
     const hijriDate = getHijriDateParts(adjustment, now, meta?.timezone);
+    const moonObserver = useMemo(() => {
+        const latitude = Number(meta?.latitude ?? coordinates?.latitude);
+        const longitude = Number(meta?.longitude ?? coordinates?.longitude);
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+        if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+        return { latitude, longitude };
+    }, [coordinates?.latitude, coordinates?.longitude, meta?.latitude, meta?.longitude]);
     const { hour: localHour } = getClockPartsInTimeZone(now, meta?.timezone);
     const { greeting, isMorning } = getTimeOfDayInfo(localHour);
 
@@ -245,7 +252,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                     </button>
                 </header>
 
-                <MoonPhaseCard date={now} hijriDate={hijriDate} />
+                <MoonPhaseCard date={now} hijriDate={hijriDate} observer={moonObserver} />
 
                 {/* ─── 2. NEXT PRAYER LIVE BANNER (FULL WIDTH) ─── */}
                 <button

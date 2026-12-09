@@ -42,6 +42,7 @@
     },
     "dependencies": {
         "@quranjs/api": "^2.1.0",
+        "@toppk/lalune": "^0.2.1",
         "adhan": "^4.4.6",
         "cors": "^2.8.6",
         "dexie": "^4.3.0",

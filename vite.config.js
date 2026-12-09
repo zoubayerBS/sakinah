@@ -56,8 +56,31 @@ export default defineConfig({
             },
             workbox: {
                 globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
+                globIgnores: [
+                    '**/assets/moon-3d-*.js',
+                    '**/assets/moon-color-2k-*.jpg',
+                    '**/assets/moon-height-2k-*.png',
+                ],
                 navigateFallbackDenylist: [/^\/oauth2-proxy/, /^\/api-proxy/, /^\/api/],
                 runtimeCaching: [
+                    {
+                        urlPattern: /\/assets\/moon-3d-[\w-]+\.js$/i,
+                        handler: 'CacheFirst',
+                        options: {
+                            cacheName: 'moon-3d-code-cache',
+                            expiration: { maxEntries: 1, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                            cacheableResponse: { statuses: [200] },
+                        },
+                    },
+                    {
+                        urlPattern: /\/assets\/moon-(?:color-2k-[\w-]+\.jpg|height-2k-[\w-]+\.png)$/i,
+                        handler: 'CacheFirst',
+                        options: {
+                            cacheName: 'moon-textures-cache',
+                            expiration: { maxEntries: 2, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                            cacheableResponse: { statuses: [200] },
+                        },
+                    },
                     {
                         urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
                         handler: 'CacheFirst',
@@ -154,7 +177,8 @@ export default defineConfig({
         rollupOptions: {
             output: {
                 manualChunks: {
-                    'vendor': ['react', 'react-dom', 'lucide-react']
+                    'vendor': ['react', 'react-dom', 'lucide-react'],
+                    'moon-3d': ['@toppk/lalune', 'three', 'astronomy-engine'],
                 }
             }
         }

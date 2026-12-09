@@ -306,6 +306,7 @@ export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisi
         error,
         city,
         country,
+        coordinates,
         adjustment,
         setAdjustment,
         fetchPrayerTimes
