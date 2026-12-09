@@ -7,6 +7,7 @@ import {
     normalizeHijriAdjustment,
     saveHijriAdjustment
 } from '../utils/hijri-utils.js';
+import { calculateTunisiaPrayerTimes, geocodeTunisiaCity } from '../utils/local-prayer-times.js';
 
 const PRAYER_TIMES_CACHE_KEY = 'prayer-times-cache';
 const RETRYABLE_HTTP_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
@@ -69,6 +70,7 @@ const getCachedPrayerDataForToday = (locationKey) => {
 export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisia', initialAdjustment = null) => {
     const [city, setCity] = useState(initialCity);
     const [country, setCountry] = useState(initialCountry);
+    const [coordinates, setCoordinates] = useState(null);
     const [adjustment, setAdjustmentState] = useState(() =>
         initialAdjustment !== null ? normalizeHijriAdjustment(initialAdjustment) : getHijriAdjustment()
     );
@@ -85,7 +87,14 @@ export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisi
         const loadPreferences = async () => {
             const loadVersion = locationVersion.current;
             try {
-                const savedLocation = await kvService.get('user-location');
+                let savedLocation = await kvService.get('user-location');
+                if (!savedLocation) {
+                    try {
+                        savedLocation = JSON.parse(localStorage.getItem('user-location') || 'null');
+                    } catch {
+                        savedLocation = null;
+                    }
+                }
                 const savedCity = await kvService.get('user-city') || localStorage.getItem('user-city');
                 const savedCountry = await kvService.get('user-country') || localStorage.getItem('user-country');
                 const location = savedLocation && typeof savedLocation === 'object'
@@ -95,6 +104,11 @@ export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisi
                 if (locationVersion.current === loadVersion) {
                     setCity(location.city || initialCity);
                     setCountry(location.country || initialCountry);
+                    setCoordinates(
+                        Number.isFinite(location.latitude) && Number.isFinite(location.longitude)
+                            ? { latitude: location.latitude, longitude: location.longitude }
+                            : null
+                    );
                 }
 
                 if (initialAdjustment === null) {
@@ -138,10 +152,17 @@ export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisi
                 city: requestedLocation.city || requestedLocation.name || city,
                 country: requestedLocation.country || country,
                 address: requestedLocation.address || null,
+                latitude: requestedLocation.latitude,
+                longitude: requestedLocation.longitude,
             };
         } else {
-            nextLocation = { city, country };
+            nextLocation = { city, country, ...coordinates };
         }
+
+        const hasCoordinates = Number.isFinite(nextLocation.latitude) && Number.isFinite(nextLocation.longitude);
+        const nextCoordinates = hasCoordinates
+            ? { latitude: nextLocation.latitude, longitude: nextLocation.longitude }
+            : null;
 
         const normalizedCountry = nextLocation.country?.trim().toLocaleLowerCase();
         const isTunisia = ['tunisia', 'tunisie', 'تونس'].includes(normalizedCountry);
@@ -161,6 +182,7 @@ export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisi
         lastFetchKey.current = locationKey;
         setCity(nextLocation.city);
         setCountry(nextLocation.country);
+        setCoordinates(nextCoordinates);
         setLoading(true);
         setError(null);
         const cachedData = getCachedPrayerDataForToday(locationKey);
@@ -171,6 +193,7 @@ export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisi
                 city: nextLocation.city,
                 country: nextLocation.country,
                 address: queryAddress,
+                ...(nextCoordinates || {}),
             };
             await Promise.all([
                 kvService.set('user-location', locationValue),
@@ -187,58 +210,93 @@ export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisi
         try {
             const method = isTunisia ? 18 : 2;
             const addressParams = new URLSearchParams({ address: queryAddress, method: String(method), adjustment: String(adjustment) });
-            let response;
+            let freshData;
 
             try {
-                response = await fetchWithRetry(`https://api.aladhan.com/v1/timingsByAddress?${addressParams}`);
-            } catch (addressError) {
-                const canFallbackToCity = ![401, 403, 429].includes(addressError.status);
-                if (!canFallbackToCity || !nextLocation.city || !apiCountry) throw addressError;
+                let response;
+                try {
+                    response = await fetchWithRetry(`https://api.aladhan.com/v1/timingsByAddress?${addressParams}`);
+                } catch (addressError) {
+                    const canFallbackToCity = Boolean(addressError.status)
+                        && !RETRYABLE_HTTP_STATUSES.has(addressError.status)
+                        && ![401, 403].includes(addressError.status)
+                        && nextLocation.city
+                        && apiCountry;
+                    if (!canFallbackToCity) throw addressError;
 
-                // Address geocoding can fail independently of Aladhan's city timings endpoint.
-                const cityParams = new URLSearchParams({
-                    city: nextLocation.city,
-                    country: apiCountry,
-                    method: String(method),
-                    adjustment: String(adjustment),
-                });
-                response = await fetchWithRetry(`https://api.aladhan.com/v1/timingsByCity?${cityParams}`);
+                    // City timings can help when only Aladhan's address geocoder rejects the request.
+                    const cityParams = new URLSearchParams({
+                        city: nextLocation.city,
+                        country: apiCountry,
+                        method: String(method),
+                        adjustment: String(adjustment),
+                    });
+                    response = await fetchWithRetry(`https://api.aladhan.com/v1/timingsByCity?${cityParams}`);
+                }
+
+                const result = await response.json();
+                if (result.code !== 200 || !result.data) {
+                    throw new Error(result.status || 'Unknown error');
+                }
+                freshData = result.data;
+            } catch (apiError) {
+                if (requestId !== requestSequence.current) return;
+                if (cachedData) {
+                    console.warn('Aladhan is unavailable; using same-day cached prayer times:', apiError);
+                    freshData = cachedData;
+                } else if (isTunisia) {
+                    const resolvedCoordinates = nextCoordinates || await geocodeTunisiaCity(nextLocation.city, apiCountry);
+                    if (requestId !== requestSequence.current) return;
+                    freshData = calculateTunisiaPrayerTimes(resolvedCoordinates);
+                    if (!nextCoordinates) {
+                        setCoordinates(resolvedCoordinates);
+                        const savedLocation = {
+                            city: nextLocation.city,
+                            country: nextLocation.country,
+                            address: queryAddress,
+                            ...resolvedCoordinates,
+                        };
+                        try {
+                            await Promise.all([
+                                kvService.set('user-location', savedLocation),
+                                localStorage.setItem('user-location', JSON.stringify(savedLocation)),
+                            ]);
+                        } catch (storageError) {
+                            console.warn('Could not persist prayer time coordinates:', storageError);
+                        }
+                    }
+                } else {
+                    throw apiError;
+                }
             }
 
-            const result = await response.json();
-            if (result.code === 200 && result.data) {
-                if (requestId === requestSequence.current) {
-                    setData(result.data);
-                    try {
-                        localStorage.setItem(PRAYER_TIMES_CACHE_KEY, JSON.stringify({ locationKey, data: result.data }));
-                    } catch (cacheError) {
-                        console.warn('Could not cache prayer times:', cacheError);
-                    }
+            if (requestId === requestSequence.current) {
+                setData(freshData);
+                setError(null);
+                try {
+                    localStorage.setItem(PRAYER_TIMES_CACHE_KEY, JSON.stringify({ locationKey, data: freshData }));
+                } catch (cacheError) {
+                    console.warn('Could not cache prayer times:', cacheError);
                 }
-            } else {
-                throw new Error(result.status || 'Unknown error');
             }
         } catch (err) {
             if (requestId === requestSequence.current) {
-                if (cachedData) {
-                    console.warn('Aladhan is unavailable; using same-day cached prayer times:', err);
-                } else {
-                    setError(err.message);
-                }
+                console.warn('Could not load prayer times from Aladhan or local calculation:', err);
+                setError(err.message);
             }
         } finally {
             if (requestId === requestSequence.current) setLoading(false);
         }
-    }, [adjustment, city, country]);
+    }, [adjustment, city, country, coordinates]);
 
     // Fetch once city is loaded from DB
     useEffect(() => {
         if (!initialized) return;
         const locationKey = `${[city, country].filter(Boolean).join(', ')}|${adjustment}`;
         if (lastFetchKey.current !== locationKey) {
-            fetchPrayerTimes({ city, country });
+            fetchPrayerTimes({ city, country, ...coordinates });
         }
-    }, [initialized, city, country, adjustment, fetchPrayerTimes]);
+    }, [initialized, city, country, coordinates, adjustment, fetchPrayerTimes]);
 
     return {
         timings: data?.timings || null,

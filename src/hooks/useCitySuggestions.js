@@ -42,7 +42,9 @@ export const useCitySuggestions = () => {
                     label,
                     name: p.name,
                     city: p.city || p.name,
-                    country: p.country
+                    country: p.country,
+                    latitude: f.geometry?.coordinates?.[1],
+                    longitude: f.geometry?.coordinates?.[0],
                 };
             });
 

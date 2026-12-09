@@ -98,6 +98,8 @@ export const PrayerTimesPage = ({ onBack, prayerTimes }) => {
             city: suggestion.city || suggestion.name,
             country: suggestion.country,
             address: suggestion.label,
+            latitude: suggestion.latitude,
+            longitude: suggestion.longitude,
         });
         setSearchCity('');
         clearSuggestions();
@@ -258,7 +260,9 @@ export const PrayerTimesPage = ({ onBack, prayerTimes }) => {
                 {/* Source Attribution */}
                 {meta && (
                     <div className="text-center text-xs text-[var(--color-text-tertiary)] font-ui mt-8 opacity-70">
-                        المصدر: {meta.method?.name}
+                        {meta.source === 'local'
+                            ? 'حساب محلي احتياطي — الطريقة التونسية (18°/18°)'
+                            : `المصدر: ${meta.method?.name}`}
                     </div>
                 )}
             </div>
