@@ -143,7 +143,19 @@ export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisi
             nextLocation = { city, country };
         }
 
-        const queryAddress = nextLocation.address || [nextLocation.city, nextLocation.country].filter(Boolean).join(', ');
+        const normalizedCountry = nextLocation.country?.trim().toLocaleLowerCase();
+        const isTunisia = ['tunisia', 'tunisie', 'تونس'].includes(normalizedCountry);
+        const apiCountry = isTunisia ? 'Tunisia' : nextLocation.country;
+        const addressParts = (nextLocation.address || [nextLocation.city, apiCountry].filter(Boolean).join(', '))
+            .split(',')
+            .map((part) => part.trim())
+            .filter(Boolean);
+        if (isTunisia) {
+            const hasCountry = addressParts.some((part) => ['tunisia', 'tunisie', 'تونس'].includes(part.toLocaleLowerCase()));
+            if (hasCountry) addressParts[addressParts.length - 1] = apiCountry;
+            else addressParts.push(apiCountry);
+        }
+        const queryAddress = addressParts.join(', ');
         const locationKey = `${[nextLocation.city, nextLocation.country].filter(Boolean).join(', ')}|${adjustment}`;
         const requestId = ++requestSequence.current;
         lastFetchKey.current = locationKey;
@@ -173,12 +185,25 @@ export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisi
         }
 
         try {
-            const isTunisia = nextLocation.country?.toLowerCase() === 'tunisia';
-            const method = isTunisia ? 13 : 2;
+            const method = isTunisia ? 18 : 2;
+            const addressParams = new URLSearchParams({ address: queryAddress, method: String(method), adjustment: String(adjustment) });
+            let response;
 
-            const response = await fetchWithRetry(
-                `https://api.aladhan.com/v1/timingsByAddress?address=${encodeURIComponent(queryAddress)}&method=${method}&adjustment=${adjustment}`
-            );
+            try {
+                response = await fetchWithRetry(`https://api.aladhan.com/v1/timingsByAddress?${addressParams}`);
+            } catch (addressError) {
+                const canFallbackToCity = ![401, 403, 429].includes(addressError.status);
+                if (!canFallbackToCity || !nextLocation.city || !apiCountry) throw addressError;
+
+                // Address geocoding can fail independently of Aladhan's city timings endpoint.
+                const cityParams = new URLSearchParams({
+                    city: nextLocation.city,
+                    country: apiCountry,
+                    method: String(method),
+                    adjustment: String(adjustment),
+                });
+                response = await fetchWithRetry(`https://api.aladhan.com/v1/timingsByCity?${cityParams}`);
+            }
 
             const result = await response.json();
             if (result.code === 200 && result.data) {
