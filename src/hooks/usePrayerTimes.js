@@ -8,6 +8,60 @@ import {
     saveHijriAdjustment
 } from '../utils/hijri-utils.js';
 
+const PRAYER_TIMES_CACHE_KEY = 'prayer-times-cache';
+const RETRYABLE_HTTP_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const fetchWithRetry = async (url) => {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+            const response = await fetch(url);
+            if (response.ok) return response;
+
+            const error = new Error(`Aladhan request failed (HTTP ${response.status})`);
+            error.status = response.status;
+            if (!RETRYABLE_HTTP_STATUSES.has(response.status) || attempt === 2) throw error;
+
+            const retryAfterSeconds = Number(response.headers.get('Retry-After'));
+            const delay = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+                ? Math.min(retryAfterSeconds * 1000, 4000)
+                : 500 * (2 ** attempt);
+            await wait(delay);
+        } catch (error) {
+            const canRetry = !error.status || RETRYABLE_HTTP_STATUSES.has(error.status);
+            if (!canRetry || attempt === 2) throw error;
+            await wait(500 * (2 ** attempt));
+        }
+    }
+
+    throw new Error('Aladhan request failed');
+};
+
+const getCachedPrayerDataForToday = (locationKey) => {
+    try {
+        const cached = JSON.parse(localStorage.getItem(PRAYER_TIMES_CACHE_KEY) || 'null');
+        const cachedDate = cached?.data?.date?.gregorian?.date;
+        const timezone = cached?.data?.meta?.timezone;
+        if (cached?.locationKey !== locationKey || !cachedDate || !timezone || !cached.data?.timings?.Fajr) {
+            return null;
+        }
+
+        const dateParts = Object.fromEntries(
+            new Intl.DateTimeFormat('en-GB', {
+                timeZone: timezone,
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+            }).formatToParts(new Date()).map(({ type, value }) => [type, value])
+        );
+        const today = `${dateParts.day}-${dateParts.month}-${dateParts.year}`;
+        return cachedDate === today ? cached.data : null;
+    } catch {
+        return null;
+    }
+};
+
 /**
  * Custom hook to fetch prayer times from Aladhan API.
  * City and Hijri day adjustment are persisted in IndexedDB (Dexie) via kvService.
@@ -97,7 +151,8 @@ export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisi
         setCountry(nextLocation.country);
         setLoading(true);
         setError(null);
-        setData(null);
+        const cachedData = getCachedPrayerDataForToday(locationKey);
+        setData(cachedData);
 
         try {
             const locationValue = {
@@ -121,22 +176,31 @@ export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisi
             const isTunisia = nextLocation.country?.toLowerCase() === 'tunisia';
             const method = isTunisia ? 13 : 2;
 
-            const response = await fetch(
+            const response = await fetchWithRetry(
                 `https://api.aladhan.com/v1/timingsByAddress?address=${encodeURIComponent(queryAddress)}&method=${method}&adjustment=${adjustment}`
             );
 
-            if (!response.ok) {
-                throw new Error('Failed to fetch prayer times');
-            }
-
             const result = await response.json();
             if (result.code === 200 && result.data) {
-                if (requestId === requestSequence.current) setData(result.data);
+                if (requestId === requestSequence.current) {
+                    setData(result.data);
+                    try {
+                        localStorage.setItem(PRAYER_TIMES_CACHE_KEY, JSON.stringify({ locationKey, data: result.data }));
+                    } catch (cacheError) {
+                        console.warn('Could not cache prayer times:', cacheError);
+                    }
+                }
             } else {
                 throw new Error(result.status || 'Unknown error');
             }
         } catch (err) {
-            if (requestId === requestSequence.current) setError(err.message);
+            if (requestId === requestSequence.current) {
+                if (cachedData) {
+                    console.warn('Aladhan is unavailable; using same-day cached prayer times:', err);
+                } else {
+                    setError(err.message);
+                }
+            }
         } finally {
             if (requestId === requestSequence.current) setLoading(false);
         }
