@@ -4,7 +4,7 @@ import { quranAPI } from '../services/quran-api.js';
 import { surahPageMapping } from '../data/surah-pages.js';
 import { getKhitmaState, saveLastRead } from '../utils/storage-utils.js';
 import { toArabicIndicDigits, formatSurahTitle, findJuzForPage } from '../utils/quran-utils.js';
-import { tapTick, tapMedium } from '../utils/haptics.js';
+import { tapTick, tapMedium, tapSuccess } from '../utils/haptics.js';
 import { sanitizeMushafHtml } from '../utils/sanitize-html.js';
 
 // Import modular components
