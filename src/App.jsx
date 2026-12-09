@@ -221,6 +221,7 @@ const AppContent = () => {
                 {currentPage === 'khitma' && (
                     <KhitmaPage
                         onBack={() => handleNavigate('home')}
+                        onNavigate={handleNavigate}
                         khitma={khitma}
                         onUpdateKhitma={handleUpdateKhitma}
                     />
