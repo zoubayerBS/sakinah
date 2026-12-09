@@ -146,7 +146,6 @@ export const KhitmaPage = ({ onBack, onNavigate, khitma, onUpdateKhitma }) => {
                         <p className="font-arabic text-[var(--color-text-secondary)]">تقبّل الله منك. سجّلنا الصفحات التي قرأتها وتاريخ إتمامها.</p>
                         <div className="max-w-md mx-auto text-right">
                             <ProgressBar value={progress.percentage} />
-                            <p className="mt-2 text-center font-arabic text-sm text-[var(--color-text-tertiary)]">{progress.pagesRead} من {progress.totalPages} صفحة</p>
                         </div>
                         <button
                             onClick={handleNewKhitma}
@@ -174,10 +173,7 @@ export const KhitmaPage = ({ onBack, onNavigate, khitma, onUpdateKhitma }) => {
                         <section className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
                             <div className="flex flex-wrap items-center justify-between gap-4">
                                 <div>
-                                    <p className="font-arabic text-sm text-[var(--color-text-tertiary)]">التقدم المباشر</p>
-                                    <h2 className="font-arabic font-black text-2xl sm:text-3xl text-[var(--color-text-primary)]">
-                                        {progress.pagesRead} <span className="text-lg font-bold text-[var(--color-text-secondary)]">/ {progress.totalPages} صفحة</span>
-                                    </h2>
+                                    <h2 className="font-arabic font-black text-xl sm:text-2xl text-[var(--color-text-primary)]">التقدم المباشر</h2>
                                 </div>
                                 <span className="font-ui font-black text-3xl text-[var(--color-accent)]">{progress.percentage}%</span>
                             </div>
@@ -194,7 +190,7 @@ export const KhitmaPage = ({ onBack, onNavigate, khitma, onUpdateKhitma }) => {
                                     <p className="font-arabic text-sm font-bold text-[var(--color-text-tertiary)]">الورد المحدد</p>
                                     <h3 className="font-arabic font-black text-2xl text-[var(--color-text-primary)]">الورد {currentWird.day}</h3>
                                 </div>
-                                <div className="text-left font-ui font-black text-xl text-[var(--color-accent)]">{currentWirdPagesRead}/{currentWird.pagesCount}</div>
+                                <div className="text-left font-ui font-black text-xl text-[var(--color-accent)]">{currentRangeProgress}%</div>
                             </div>
 
                             <div className="flex items-center justify-between font-arabic text-sm text-[var(--color-text-secondary)]">
@@ -265,10 +261,15 @@ export const KhitmaPage = ({ onBack, onNavigate, khitma, onUpdateKhitma }) => {
                                             <li key={wird.day} className={`flex items-center justify-between gap-3 rounded-xl px-3 py-3 ${isCurrent ? 'bg-[var(--color-accent)]/10' : 'bg-[var(--color-bg-tertiary)]/60'}`}>
                                                 <div>
                                                     <p className="font-arabic font-bold text-sm text-[var(--color-text-primary)]">الورد {wird.day} · ص {wird.startPage}–{wird.endPage}</p>
-                                                    <p className="font-arabic text-xs text-[var(--color-text-tertiary)]">
-                                                        {pagesRead} من {wird.pagesCount} صفحة
-                                                        {wird.completedAt ? ` · ${formatActivityTime(wird.completedAt)}` : ''}
-                                                    </p>
+                                                    <div className="mt-2 max-w-48">
+                                                        <ProgressBar
+                                                            compact
+                                                            value={Math.round((pagesRead / Math.max(1, wird.pagesCount)) * 100)}
+                                                        />
+                                                        {wird.completedAt && (
+                                                            <p className="mt-1 font-arabic text-[10px] text-[var(--color-text-tertiary)]">{formatActivityTime(wird.completedAt)}</p>
+                                                        )}
+                                                    </div>
                                                 </div>
                                                 <div className="flex items-center gap-3">
                                                     <span className={`font-arabic text-xs font-bold ${wird.isCompleted ? 'text-[var(--color-accent)]' : 'text-[var(--color-text-tertiary)]'}`}>
@@ -305,9 +306,9 @@ export const KhitmaPage = ({ onBack, onNavigate, khitma, onUpdateKhitma }) => {
     );
 };
 
-const ProgressBar = ({ value }) => (
+const ProgressBar = ({ value, compact = false }) => (
     <div
-        className="h-3 w-full overflow-hidden rounded-full bg-[var(--color-bg-tertiary)]"
+        className={`w-full overflow-hidden rounded-full bg-[var(--color-bg-tertiary)] ${compact ? 'h-1.5' : 'h-3'}`}
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}

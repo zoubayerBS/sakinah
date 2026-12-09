@@ -349,7 +349,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                             </h3>
                             <p className="font-arabic text-[11px] text-(--color-text-tertiary) truncate">
                                 {currentWird
-                                    ? `${khitmaProgress.pagesRead}/604 صفحة · الورد ${currentWird.day}: ص ${currentWird.startPage}-${currentWird.endPage}`
+                                    ? `الورد ${currentWird.day}: ص ${currentWird.startPage}-${currentWird.endPage}`
                                     : 'صمّم وردك اليومي'}
                             </p>
                         </div>

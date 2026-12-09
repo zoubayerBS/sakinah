@@ -42,6 +42,9 @@ const MushafHUD = ({
     const activeDayIndex = khitma?.activeDayIndex ?? khitma?.currentDayIndex;
     const currentWird = khitma?.isStarted && khitma?.schedule ? khitma.schedule[activeDayIndex] : null;
     const currentWirdReadCount = getWirdReadCount(khitma, currentWird);
+    const currentWirdProgress = currentWird
+        ? Math.round((currentWirdReadCount / Math.max(1, currentWird.pagesCount)) * 100)
+        : 0;
     const pageLabel = `صفحة ${toArabicIndicDigits ? toArabicIndicDigits(pageNumber) : pageNumber}`;
 
     // Swallow taps (never bubble to the page container) + keep the HUD alive
@@ -119,9 +122,12 @@ const MushafHUD = ({
                             </span>
                         ) : (
                             <div className="flex items-center gap-1">
-                                <span className="flex flex-col text-[9px] font-arabic opacity-70 leading-tight whitespace-nowrap" style={{ color: mode.text }}>
+                                <span className="flex min-w-12 flex-col gap-0.5 text-[9px] font-arabic opacity-70 leading-tight whitespace-nowrap" style={{ color: mode.text }}>
                                     ورد: ص {currentWird.startPage}-{currentWird.endPage}
-                                    <span>{currentWirdReadCount}/{currentWird.pagesCount} صفحة</span>
+                                    <span>{currentWirdProgress}%</span>
+                                    <span className="h-[2px] w-full overflow-hidden rounded-full bg-current/20">
+                                        <span className="block h-full rounded-full bg-[var(--color-accent)] transition-[width] duration-300" style={{ width: `${currentWirdProgress}%` }} />
+                                    </span>
                                 </span>
                                 <button
                                     onClick={onFinishPortion}
