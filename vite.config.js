@@ -59,7 +59,6 @@ export default defineConfig({
                 globIgnores: [
                     '**/assets/moon-3d-*.js',
                     '**/assets/moon-color-2k-*.jpg',
-                    '**/assets/moon-height-2k-*.png',
                 ],
                 navigateFallbackDenylist: [/^\/oauth2-proxy/, /^\/api-proxy/, /^\/api/],
                 runtimeCaching: [
@@ -73,11 +72,11 @@ export default defineConfig({
                         },
                     },
                     {
-                        urlPattern: /\/assets\/moon-(?:color-2k-[\w-]+\.jpg|height-2k-[\w-]+\.png)$/i,
+                        urlPattern: /\/assets\/moon-color-2k-[\w-]+\.jpg$/i,
                         handler: 'CacheFirst',
                         options: {
                             cacheName: 'moon-textures-cache',
-                            expiration: { maxEntries: 2, maxAgeSeconds: 60 * 60 * 24 * 365 },
+                            expiration: { maxEntries: 1, maxAgeSeconds: 60 * 60 * 24 * 365 },
                             cacheableResponse: { statuses: [200] },
                         },
                     },

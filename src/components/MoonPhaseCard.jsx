@@ -1,7 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { getMoonIllumination } from 'suncalc';
 import moonColorUrl from '@toppk/lalune/assets/moon-color-2k.jpg?url';
-import moonHeightUrl from '@toppk/lalune/assets/moon-height-2k.png?url';
 
 const MOON_PHASES_AR = [
     'المحاق',
@@ -20,6 +19,7 @@ const MoonGlyph = ({ phase, waxing }) => {
     const lightClipId = `moon-light-${instanceId}`;
     const surfaceGradientId = `moon-surface-${instanceId}`;
     const terminatorGradientId = `moon-terminator-${instanceId}`;
+    const nightGradientId = `moon-night-${instanceId}`;
     const terminator = Math.cos(phase * Math.PI * 2);
     const curveX = 20 + (waxing ? 1 : -1) * 18 * terminator;
     const path = `M 20 2 A 18 18 0 0 ${waxing ? 1 : 0} 20 38 C ${curveX} 38 ${curveX} 2 20 2 Z`;
@@ -34,7 +34,7 @@ const MoonGlyph = ({ phase, waxing }) => {
     return (
         <svg
             viewBox="0 0 40 40"
-            className="relative z-10 h-16 w-16 sm:h-[72px] sm:w-[72px]"
+            className="relative z-10 h-20 w-20 sm:h-24 sm:w-24"
             style={{ filter: 'drop-shadow(0 5px 6px rgba(0,0,0,0.38))' }}
             aria-hidden="true"
         >
@@ -46,18 +46,23 @@ const MoonGlyph = ({ phase, waxing }) => {
                     <path d={path} />
                 </clipPath>
                 <radialGradient id={surfaceGradientId} cx={waxing ? '70%' : '30%'} cy="25%" r="78%">
-                    <stop offset="0%" stopColor="#fff5d4" />
-                    <stop offset="38%" stopColor="#f0d99f" />
-                    <stop offset="72%" stopColor="#c49a5c" />
-                    <stop offset="100%" stopColor="#765436" />
+                    <stop offset="0%" stopColor="#fffefa" />
+                    <stop offset="38%" stopColor="#deded8" />
+                    <stop offset="72%" stopColor="#a2a5aa" />
+                    <stop offset="100%" stopColor="#545b66" />
                 </radialGradient>
                 <linearGradient id={terminatorGradientId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#fff9e6" stopOpacity="0.52" />
-                    <stop offset="50%" stopColor="#fff2ce" stopOpacity="0.08" />
-                    <stop offset="100%" stopColor="#765436" stopOpacity="0.5" />
+                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.62" />
+                    <stop offset="50%" stopColor="#f7f6f0" stopOpacity="0.1" />
+                    <stop offset="100%" stopColor="#454c57" stopOpacity="0.58" />
                 </linearGradient>
+                <radialGradient id={nightGradientId} cx={waxing ? '38%' : '62%'} cy="38%" r="72%">
+                    <stop offset="0%" stopColor="#4c5665" />
+                    <stop offset="68%" stopColor="#252d39" />
+                    <stop offset="100%" stopColor="#111722" />
+                </radialGradient>
             </defs>
-            <circle cx="20" cy="20" r="18" fill="rgba(8,14,25,0.68)" />
+            <circle cx="20" cy="20" r="18" fill={`url(#${nightGradientId})`} />
             <g clipPath={`url(#${diskClipId})`}>
                 <path d={path} fill={`url(#${surfaceGradientId})`} />
                 <g clipPath={`url(#${lightClipId})`} opacity="0.76">
@@ -65,14 +70,14 @@ const MoonGlyph = ({ phase, waxing }) => {
                         const x = waxing ? baseX : 40 - baseX;
                         return (
                             <g key={index}>
-                                <circle cx={x} cy={y} r={radius} fill="#70502e" fillOpacity="0.2" />
+                                <circle cx={x} cy={y} r={radius} fill="#414852" fillOpacity="0.25" />
                                 <ellipse
                                     cx={x - (waxing ? 0.45 : -0.45)}
                                     cy={y - 0.55}
                                     rx={radius * 0.72}
                                     ry={radius * 0.48}
                                     fill="none"
-                                    stroke="#fff4d5"
+                                    stroke="#ffffff"
                                     strokeOpacity="0.42"
                                     strokeWidth="0.45"
                                 />
@@ -82,7 +87,7 @@ const MoonGlyph = ({ phase, waxing }) => {
                 </g>
                 <path d={path} fill="none" stroke={`url(#${terminatorGradientId})`} strokeWidth="0.8" />
             </g>
-            <circle cx="20" cy="20" r="18" fill="none" stroke="rgba(255,249,226,0.46)" strokeWidth="0.55" />
+            <circle cx="20" cy="20" r="18" fill="none" stroke="rgba(255,255,255,0.56)" strokeWidth="0.55" />
         </svg>
     );
 };
@@ -107,8 +112,6 @@ const Moon3D = ({ date, observer, phase, waxing }) => {
     useEffect(() => {
         let cancelled = false;
         let moon = null;
-        let idleId = null;
-        let timeoutId = null;
 
         setIsReady(false);
         if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || !containerRef.current) {
@@ -124,10 +127,10 @@ const Moon3D = ({ date, observer, phase, waxing }) => {
                     observer: { latitude, longitude, elevation: 0 },
                     date: dateRef.current,
                     textureUrl: moonColorUrl,
-                    heightUrl: moonHeightUrl,
                     orientation: 'horizon',
                     sky: false,
-                    darkSide: 0.008,
+                    // Keep soft artificial earthshine so the globe remains visible at new moon.
+                    darkSide: 0.16,
                     tint: '#F5F0E5',
                     pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
                 });
@@ -149,28 +152,20 @@ const Moon3D = ({ date, observer, phase, waxing }) => {
             }
         };
 
-        if (typeof window.requestIdleCallback === 'function') {
-            idleId = window.requestIdleCallback(mountMoon, { timeout: 900 });
-        } else {
-            timeoutId = window.setTimeout(mountMoon, 180);
-        }
+        void mountMoon();
 
         return () => {
             cancelled = true;
-            if (idleId !== null && typeof window.cancelIdleCallback === 'function') {
-                window.cancelIdleCallback(idleId);
-            }
-            if (timeoutId !== null) window.clearTimeout(timeoutId);
             moon?.dispose();
             if (moonRef.current === moon) moonRef.current = null;
         };
     }, [latitude, longitude]);
 
     return (
-        <div className="relative grid h-24 w-24 shrink-0 place-items-center sm:h-28 sm:w-28" aria-hidden="true">
+        <div className="relative grid h-28 w-28 shrink-0 place-items-center sm:h-32 sm:w-32" aria-hidden="true">
             <div className="absolute inset-1 rounded-full border border-white/[0.09]" />
             <div className="absolute inset-3 rounded-full border border-white/[0.06]" />
-            <div className="absolute h-20 w-20 rounded-full bg-[#f3dfad]/10 blur-xl sm:h-24 sm:w-24" />
+            <div className="absolute h-24 w-24 rounded-full bg-white/10 blur-xl sm:h-28 sm:w-28" />
             <div
                 ref={containerRef}
                 className={`absolute inset-0 z-10 transition-opacity duration-700 ${isReady ? 'opacity-100' : 'opacity-0'}`}
