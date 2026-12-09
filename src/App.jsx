@@ -183,7 +183,6 @@ const AppContent = () => {
             <main>
                 {currentPage === 'home' && (
                     <HomePage
-                        onSurahSelect={handleSurahSelect}
                         onNavigate={handleNavigate}
                         khitma={khitma}
                         onUpdateKhitma={handleUpdateKhitma}

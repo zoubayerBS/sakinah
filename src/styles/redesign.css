@@ -45,14 +45,30 @@ textarea:focus-visible {
 
 /* Home dashboard */
 .sakina-home {
-  background:
-    radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 50%),
-    var(--color-bg-primary);
+  isolation: isolate;
+  background: var(--color-bg-primary);
 }
 
 .sakina-home__content {
+  position: relative;
+  z-index: 1;
   max-width: 740px;
   gap: 1.125rem;
+}
+
+.sakina-home__gooey-background {
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 auto;
+  height: clamp(32rem, 67vh, 41rem);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sakina-home__gooey-background svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .sakina-home__brandbar {
@@ -61,54 +77,65 @@ textarea:focus-visible {
 
 .sakina-home__brandbar img {
   height: 3.1rem;
-  filter: drop-shadow(0 5px 8px rgba(23, 51, 42, 0.1));
 }
 
-.sakina-home__brandbar > button {
-  min-height: 2.5rem;
-  padding-inline: 0.9rem;
-  border-radius: 1rem;
-  box-shadow: var(--shadow-sm);
+.sakina-home__brandbar h1,
+.sakina-home__brandbar p,
+.sakina-home__brandbar > div > div span {
+  color: #fff !important;
 }
 
 .sakina-home__prayer-card {
   min-height: 102px;
   padding: 1.15rem 1.25rem;
-  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
-  border-radius: 1.65rem;
-  background: linear-gradient(125deg, var(--sakina-green-deep), #28664f 68%, #34765c);
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 1.65rem !important;
+  background: rgba(255, 255, 255, 0.035) !important;
   color: #fff;
-  box-shadow: 0 16px 36px rgba(21, 59, 48, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 38px rgba(9, 38, 28, 0.12) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .sakina-home__prayer-card:hover {
-  border-color: color-mix(in srgb, var(--sakina-brass) 70%, white);
-  box-shadow: 0 20px 42px rgba(21, 59, 48, 0.23);
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 19px 42px rgba(9, 38, 28, 0.16) !important;
   transform: translateY(-1px);
 }
 
-.sakina-home__prayer-card p,
-.sakina-home__prayer-card div,
-.sakina-home__prayer-card span {
+.sakina-home__prayer-card p {
   color: #fff !important;
 }
 
 .sakina-home__prayer-card > div > div:first-child > div:last-child > div:first-child {
   opacity: 0.72;
   background: none;
+  color: rgba(255, 255, 255, 0.66) !important;
 }
 
 .sakina-home__prayer-card > div > div:first-child > div:first-child {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .sakina-home__prayer-card > div > div:first-child > div:first-child svg {
-  color: var(--sakina-brass);
+  color: #f3dfad;
+}
+
+.sakina-home__prayer-card > div > div:first-child > div:last-child > div:first-child svg {
+  color: rgba(255, 255, 255, 0.66);
 }
 
 .sakina-home__prayer-card > div > div:last-child span {
-  color: #F6D99F !important;
-  background: rgba(255, 255, 255, 0.14);
+  color: #f3dfad !important;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.sakina-home__prayer-card > div > div:last-child > div {
+  color: #fff !important;
+}
+
+.sakina-home__prayer-card > div > div:first-child > div:last-child > p span {
+  color: #f3dfad !important;
 }
 
 .sakina-home__bento {
@@ -116,32 +143,58 @@ textarea:focus-visible {
 }
 
 .sakina-home__mushaf-card {
-  min-height: 238px;
-  background: linear-gradient(150deg, #183d31, #102b23) !important;
-  box-shadow: 0 16px 36px rgba(18, 50, 39, 0.16);
+  min-height: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.035);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 38px rgba(9, 38, 28, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
-.sakina-home__quick-card,
-.sakina-home__ayah-card,
-.sakina-quick-surahs {
-  border-radius: 1.5rem;
-  box-shadow: var(--sakina-card-shadow);
+.sakina-home__mushaf-card:hover {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateY(-1px);
+}
+
+.sakina-home__moon-card {
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 1.75rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 42px rgba(8, 34, 27, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .sakina-home__quick-card {
   min-height: 112px;
-  border-color: var(--color-border);
+  border: 1px solid var(--color-border) !important;
+  border-radius: 1.5rem !important;
+  background: var(--color-bg-secondary) !important;
+  box-shadow: var(--sakina-card-shadow) !important;
   transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
 .sakina-home__quick-card:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
-  box-shadow: var(--shadow-md);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border)) !important;
+  box-shadow: var(--shadow-md) !important;
 }
 
 .sakina-home__ayah-card {
-  border-color: var(--color-border);
+  overflow: hidden;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 1.5rem !important;
+  background: var(--color-bg-secondary) !important;
+  box-shadow: var(--sakina-card-shadow) !important;
+}
+
+@media (min-width: 640px) {
+  .sakina-home__content {
+    gap: 1.25rem;
+  }
+
 }
 
 .sakina-daily-ayah > div > div > p {
@@ -240,143 +293,6 @@ textarea:focus-visible {
 
 .sakina-navigation button > span {
   font-size: 10px;
-}
-
-/* Static organic surfaces for the home screen's Gooey-inspired layout. */
-.sakina-home__moon-card {
-  border-radius: 46px 30px 42px 28px;
-}
-
-.sakina-home__prayer-card {
-  border-radius: 30px 42px 28px 38px;
-}
-
-.sakina-home__mushaf-card {
-  border-radius: 44px 30px 46px 28px;
-}
-
-.sakina-home__quick-card--khitma {
-  border-radius: 34px 26px 38px 24px;
-}
-
-.sakina-home__quick-card--adhkar {
-  border-radius: 26px 38px 24px 36px;
-}
-
-.sakina-home__ayah-card {
-  border-radius: 42px 30px 46px 28px;
-}
-
-.sakina-home__gooey-shapes {
-  position: absolute;
-  z-index: 0;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.sakina-home__gooey-shapes > span {
-  position: absolute;
-  display: block;
-  background: currentColor;
-}
-
-.sakina-home__gooey-shapes--moon {
-  top: -0.75rem;
-  left: -1rem;
-  width: 11rem;
-  height: 11rem;
-  color: #c7d6e9;
-  opacity: 0.2;
-}
-
-.sakina-home__gooey-shapes--moon .sakina-home__gooey-main {
-  top: 2.5rem;
-  left: 1.7rem;
-  width: 6.8rem;
-  height: 5.5rem;
-  border-radius: 48% 52% 54% 46%;
-}
-
-.sakina-home__gooey-shapes--moon .sakina-home__gooey-bubble {
-  top: 1.2rem;
-  left: 6.2rem;
-  width: 4.2rem;
-  height: 4.2rem;
-  border-radius: 50%;
-}
-
-.sakina-home__gooey-shapes--moon .sakina-home__gooey-drop {
-  top: 6.4rem;
-  left: 0.5rem;
-  width: 3.1rem;
-  height: 3.1rem;
-  border-radius: 50%;
-}
-
-.sakina-home__gooey-shapes--prayer {
-  top: -2.5rem;
-  right: -1.5rem;
-  width: 10rem;
-  height: 8rem;
-  color: var(--color-accent);
-  opacity: 0.13;
-}
-
-.sakina-home__gooey-shapes--prayer .sakina-home__gooey-main {
-  top: 1.6rem;
-  right: 1.5rem;
-  width: 6rem;
-  height: 4.4rem;
-  border-radius: 46% 54% 38% 62%;
-}
-
-.sakina-home__gooey-shapes--prayer .sakina-home__gooey-bubble {
-  top: 0.5rem;
-  right: 0.3rem;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 50%;
-}
-
-.sakina-home__gooey-shapes--prayer .sakina-home__gooey-drop {
-  top: 4.5rem;
-  right: 5.8rem;
-  width: 2.8rem;
-  height: 2.8rem;
-  border-radius: 50%;
-}
-
-.sakina-home__gooey-shapes--mushaf {
-  bottom: -2.4rem;
-  left: -2.2rem;
-  width: 13rem;
-  height: 12rem;
-  color: var(--color-accent);
-  opacity: 0.2;
-}
-
-.sakina-home__gooey-shapes--mushaf .sakina-home__gooey-main {
-  bottom: 1.5rem;
-  left: 1rem;
-  width: 8rem;
-  height: 6.4rem;
-  border-radius: 58% 42% 50% 50%;
-}
-
-.sakina-home__gooey-shapes--mushaf .sakina-home__gooey-bubble {
-  bottom: 5rem;
-  left: 6.8rem;
-  width: 4.2rem;
-  height: 4.2rem;
-  border-radius: 50%;
-}
-
-.sakina-home__gooey-shapes--mushaf .sakina-home__gooey-drop {
-  bottom: 0.3rem;
-  left: 7.8rem;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
 }
 
 .sakina-mini-player > div:nth-child(2) {

@@ -1,16 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { BookOpen, Book, Sun, Moon, Clock, Calendar, ChevronLeft, RefreshCw, MapPin } from 'lucide-react';
-import { quranAPI } from '../services/quran-api.js';
+import { BookOpen, Book, Sun, Moon, Clock, ChevronLeft, RefreshCw, MapPin } from 'lucide-react';
 import { DailyAyah } from '../components/DailyAyah.jsx';
-import QuickSurahsCard from '../components/QuickSurahsCard.jsx';
 import RamadanWidget from '../components/RamadanWidget.jsx';
 import { MoonPhaseCard } from '../components/MoonPhaseCard.jsx';
-import { getLastRead } from '../utils/storage-utils.js';
-import { useAudio } from '../context/AudioContext.jsx';
 import { getHijriDateParts } from '../utils/hijri-utils.js';
 import { getClockPartsInTimeZone } from '../utils/time-utils.js';
 import { getKhitmaProgress } from '../utils/khitma-utils.js';
-import { surahPageMapping } from '../data/surah-pages.js';
 import { tapLight } from '../utils/haptics.js';
 
 const PRAYER_NAMES_AR = {
@@ -37,25 +32,12 @@ const getTimeOfDayInfo = (hour) => {
     return { greeting: 'مساء السكينة والطمأنينة', isMorning: false };
 };
 
-/**
- * Find the surah number covering a given Mushaf page.
- */
-const getSurahNumberForPage = (page) => {
-    const entry = Object.entries(surahPageMapping).find(
-        ([, range]) => page >= range.start && page <= range.end
-    );
-    return entry ? Number(entry[0]) : 1;
-};
-
-export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => {
-    const [lastRead, setLastRead] = useState(null);
-    const [surahs, setSurahs] = useState([]);
+export const HomePage = ({ onNavigate, khitma, prayerTimes }) => {
     const [lastMushafPage, setLastMushafPage] = useState(() => {
         const saved = Number.parseInt(localStorage.getItem('mushaf-last-page') || '1', 10);
         return Number.isFinite(saved) && saved >= 1 && saved <= 604 ? saved : 1;
     });
 
-    const { activeSurah, isPlaying } = useAudio();
     const { timings, city, adjustment, coordinates, loading: prayerLoading, meta } = prayerTimes;
 
     // Pull-to-refresh state
@@ -72,36 +54,30 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
         return () => clearInterval(id);
     }, []);
 
-    // Fetch Home data
-    const fetchData = useCallback(async () => {
+    // Refresh the saved Mushaf page from local storage.
+    const refreshMushafPage = useCallback(() => {
         try {
             const savedPage = Number.parseInt(localStorage.getItem('mushaf-last-page') || '1', 10);
             if (Number.isFinite(savedPage) && savedPage >= 1 && savedPage <= 604) {
                 setLastMushafPage(savedPage);
             }
-            const [readData, surahsData] = await Promise.all([
-                getLastRead(),
-                quranAPI.getAllSurahs()
-            ]);
-            setLastRead(readData);
-            setSurahs(surahsData);
-        } catch (error) {
-            console.error('Error fetching home data:', error);
+        } catch {
+            // Local storage can be unavailable in private browsing contexts.
         }
     }, []);
 
     useEffect(() => {
-        fetchData();
-    }, [fetchData]);
+        refreshMushafPage();
+    }, [refreshMushafPage]);
 
     // Pull-to-refresh handlers
     const handleRefresh = useCallback(async () => {
         setIsRefreshing(true);
         tapLight();
         localStorage.removeItem('daily-ayah-cache');
-        await fetchData();
+        refreshMushafPage();
         setTimeout(() => setIsRefreshing(false), 700);
-    }, [fetchData]);
+    }, [refreshMushafPage]);
 
     const handleTouchStart = useCallback((e) => {
         touchStartY.current = e.touches[0].clientY;
@@ -135,11 +111,6 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
     }, [coordinates?.latitude, coordinates?.longitude, meta?.latitude, meta?.longitude]);
     const { hour: localHour } = getClockPartsInTimeZone(now, meta?.timezone);
     const { greeting, isMorning } = getTimeOfDayInfo(localHour);
-
-    const currentMushafSurah = useMemo(() => {
-        const surahNum = getSurahNumberForPage(lastMushafPage);
-        return surahs.find((s) => s.number === surahNum) || null;
-    }, [lastMushafPage, surahs]);
 
     const nextPrayerInfo = useMemo(() => {
         if (!timings) return null;
@@ -199,20 +170,33 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
             onTouchEnd={handleTouchEnd}
             dir="rtl"
         >
-            <svg aria-hidden="true" className="pointer-events-none absolute h-0 w-0" focusable="false">
-                <defs>
-                    <filter id="sakina-home-gooey-filter" x="-30%" y="-30%" width="160%" height="160%" colorInterpolationFilters="sRGB">
-                        <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="goo-blur" />
-                        <feColorMatrix
-                            in="goo-blur"
-                            mode="matrix"
-                            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8"
-                            result="goo-shape"
-                        />
-                        <feComposite in="SourceGraphic" in2="goo-shape" operator="atop" />
-                    </filter>
-                </defs>
-            </svg>
+            <div className="sakina-home__gooey-background" aria-hidden="true">
+                <svg viewBox="0 0 430 520" preserveAspectRatio="none" focusable="false">
+                    <defs>
+                        <linearGradient id="sakina-home-gooey-fill" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stopColor="#205943" />
+                            <stop offset="100%" stopColor="#2C684D" />
+                        </linearGradient>
+                        <filter id="sakina-home-gooey-divider" x="-15%" y="-15%" width="130%" height="140%" colorInterpolationFilters="sRGB">
+                            <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="goo-blur" />
+                            <feColorMatrix
+                                in="goo-blur"
+                                mode="matrix"
+                                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8"
+                                result="goo-shape"
+                            />
+                            <feComposite in="SourceGraphic" in2="goo-shape" operator="atop" />
+                        </filter>
+                    </defs>
+                    <g filter="url(#sakina-home-gooey-divider)" fill="url(#sakina-home-gooey-fill)">
+                        <rect x="-24" y="-24" width="478" height="342" />
+                        <ellipse cx="24" cy="354" rx="116" ry="118" />
+                        <ellipse cx="164" cy="368" rx="150" ry="112" />
+                        <ellipse cx="324" cy="346" rx="152" ry="112" />
+                        <ellipse cx="442" cy="368" rx="116" ry="114" />
+                    </g>
+                </svg>
+            </div>
 
             {/* Pull-to-Refresh Indicator */}
             {(pullDistance > 0 || isRefreshing) && (
@@ -234,12 +218,12 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
             <div className="sakina-home__content relative max-w-2xl mx-auto px-4 sm:px-6 pb-8 safe-top-page flex flex-col gap-4 sm:gap-5 animate-fade-in-up">
 
                 {/* ─── 1. COMPACT TOP HEADER BAR ─── */}
-                <header className="sakina-home__brandbar flex items-center justify-between gap-3 px-1">
+                <header className="sakina-home__brandbar flex items-center justify-start gap-3 px-1">
                     <div className="flex items-center gap-3 min-w-0">
                         <img
                             src="/logo2.png"
                             alt="سكينة"
-                            className="h-11 sm:h-12 w-auto shrink-0 drop-shadow-sm"
+                            className="h-11 sm:h-12 w-auto shrink-0"
                         />
                         <div className="min-w-0">
                             <div className="flex items-center gap-2">
@@ -256,15 +240,6 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                         </div>
                     </div>
 
-                    <button
-                        onClick={() => { tapLight(); onNavigate('prayer'); }}
-                        className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) transition-colors shadow-xs"
-                    >
-                        <Calendar size={14} className="text-(--color-accent) shrink-0" />
-                        <span className="font-arabic font-bold text-xs text-(--color-text-primary) whitespace-nowrap">
-                            {hijriDate.day} {hijriDate.month}
-                        </span>
-                    </button>
                 </header>
 
                 <MoonPhaseCard date={now} hijriDate={hijriDate} observer={moonObserver} />
@@ -274,15 +249,6 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                     onClick={() => { tapLight(); onNavigate('prayer'); }}
                     className="sakina-home__prayer-card relative isolate w-full overflow-hidden bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) rounded-3xl p-4 sm:p-5 shadow-sm transition-all text-right active:scale-[0.99] group"
                 >
-                    <div
-                        aria-hidden="true"
-                        className="sakina-home__gooey-shapes sakina-home__gooey-shapes--prayer"
-                        style={{ filter: 'url(#sakina-home-gooey-filter)' }}
-                    >
-                        <span className="sakina-home__gooey-main" />
-                        <span className="sakina-home__gooey-bubble" />
-                        <span className="sakina-home__gooey-drop" />
-                    </div>
                     <div className="relative z-10 flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                             <div className="w-11 h-11 rounded-2xl bg-(--color-accent)/12 text-(--color-accent) flex items-center justify-center shrink-0">
@@ -322,55 +288,39 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                     </div>
                 </button>
 
+                {/* Compact Mushaf card follows the next prayer inside the shared Gooey backdrop. */}
+                <button
+                    onClick={() => { tapLight(); onNavigate('mushaf'); }}
+                    className="sakina-home__mushaf-card relative isolate flex w-full items-center justify-between gap-3 overflow-hidden rounded-3xl p-3.5 sm:p-4 text-right transition-all active:scale-[0.99]"
+                    aria-label={`متابعة قراءة المصحف صفحة ${lastMushafPage}`}
+                >
+                    <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#f3dfad]">
+                            <BookOpen size={20} />
+                        </div>
+                        <div className="min-w-0">
+                            <h2 className="font-arabic text-base font-black leading-tight sm:text-lg">
+                                المصحف
+                            </h2>
+                            <p className="mt-0.5 truncate font-arabic text-[11px] text-white/70 sm:text-xs">
+                                متابعة القراءة بالتشكيل العثماني
+                            </p>
+                        </div>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2.5">
+                        <span className="rounded-full bg-white/12 px-2.5 py-1 font-arabic text-[10px] font-bold text-white/90">
+                            صفحة {lastMushafPage}
+                        </span>
+                        <ChevronLeft size={16} className="text-white/75" />
+                    </div>
+                </button>
+
                 {/* Ramadan Widget (only active during Ramadan) */}
                 <RamadanWidget prayerTimes={prayerTimes} />
 
-                {/* ─── 3. ASYMMETRIC 2-COLUMN BENTO GRID ─── */}
+                {/* ─── 3. QUICK ACCESS CARDS ─── */}
                 <div className="sakina-home__bento grid grid-cols-2 gap-3.5 sm:gap-4">
-
-                    {/* Primary Tall Bento Tile: Mushaf (Right in RTL) */}
-                    <button
-                        onClick={() => { tapLight(); onNavigate('mushaf'); }}
-                        className="sakina-home__mushaf-card row-span-2 relative overflow-hidden rounded-3xl p-4 sm:p-5 bg-(--color-text-primary) text-(--color-bg-primary) shadow-md hover:opacity-95 active:scale-[0.98] transition-all flex flex-col justify-between text-right min-h-[210px] sm:min-h-[230px]"
-                    >
-                        <div
-                            aria-hidden="true"
-                            className="sakina-home__gooey-shapes sakina-home__gooey-shapes--mushaf"
-                            style={{ filter: 'url(#sakina-home-gooey-filter)' }}
-                        >
-                            <span className="sakina-home__gooey-main" />
-                            <span className="sakina-home__gooey-bubble" />
-                            <span className="sakina-home__gooey-drop" />
-                        </div>
-                        <div className="absolute -bottom-6 -left-6 w-28 h-28 rounded-full bg-(--color-accent)/25 blur-2xl pointer-events-none" />
-
-                        <div className="flex items-center justify-between w-full relative z-10">
-                            <div className="w-10 h-10 rounded-2xl bg-(--color-bg-primary)/15 flex items-center justify-center">
-                                <BookOpen size={20} />
-                            </div>
-                            <span className="px-2.5 py-1 rounded-full bg-(--color-bg-primary)/15 text-[10px] font-arabic font-bold">
-                                صفحة {lastMushafPage}
-                            </span>
-                        </div>
-
-                        <div className="space-y-1.5 my-3 relative z-10">
-                            <h2 className="font-arabic font-black text-2xl sm:text-3xl leading-tight">
-                                المصحف
-                            </h2>
-                            <p className="font-arabic text-xs sm:text-sm opacity-75 truncate">
-                                {currentMushafSurah ? currentMushafSurah.name : 'القراءة بالتشكيل العثماني'}
-                            </p>
-                        </div>
-
-                        <div className="relative z-10 flex items-center justify-between pt-3 border-t border-(--color-bg-primary)/20">
-                            <span className="font-arabic font-bold text-xs sm:text-sm">
-                                متابعة القراءة
-                            </span>
-                            <ChevronLeft size={16} className="opacity-80" />
-                        </div>
-                    </button>
-
-                    {/* Top-Left Stacked Tile: Khitma */}
+                    {/* Khitma shortcut */}
                     <button
                         onClick={() => { tapLight(); onNavigate('khitma'); }}
                         className="sakina-home__quick-card sakina-home__quick-card--khitma rounded-3xl p-4 bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) shadow-sm active:scale-[0.98] transition-all flex flex-col justify-between text-right min-h-[100px]"
@@ -407,7 +357,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                         )}
                     </button>
 
-                    {/* Bottom-Left Stacked Tile: Adhkar */}
+                    {/* Adhkar shortcut */}
                     <button
                         onClick={() => { tapLight(); onNavigate('adhkar'); }}
                         className="sakina-home__quick-card sakina-home__quick-card--adhkar rounded-3xl p-4 bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) shadow-sm active:scale-[0.98] transition-all flex flex-col justify-between text-right min-h-[100px]"
@@ -432,16 +382,7 @@ export const HomePage = ({ onSurahSelect, onNavigate, khitma, prayerTimes }) => 
                     </button>
                 </div>
 
-                {/* ─── 4. QUICK SURAHS & AUDIO RESUME (FULL WIDTH) ─── */}
-                <QuickSurahsCard
-                    surahs={surahs}
-                    lastRead={lastRead}
-                    activeSurah={activeSurah}
-                    isPlaying={isPlaying}
-                    onSurahSelect={onSurahSelect}
-                />
-
-                {/* ─── 5. DAILY AYAH BENTO CARD ─── */}
+                {/* ─── 4. DAILY AYAH CARD ─── */}
                 <div className="sakina-home__ayah-card bg-(--color-bg-secondary) border border-(--color-border) rounded-3xl overflow-hidden shadow-sm">
                     <DailyAyah />
                 </div>
