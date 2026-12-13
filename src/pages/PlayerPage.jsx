@@ -5,7 +5,7 @@ import { ReciterSelector } from '../components/ReciterSelector.jsx';
 import SurahPlaylist from '../components/SurahPlaylist.jsx';
 import { useAudio } from '../context/AudioContext.jsx';
 import { quranAPI } from '../services/quran-api.js';
-import { saveLastRead, isBookmarked, toggleBookmark, getAudioState, getReciter } from '../utils/storage-utils.js';
+import { saveLastRead, getAudioState, getReciter } from '../utils/storage-utils.js';
 import { cacheAudioForOffline, isAudioCached } from '../services/audio-offline.js';
 
 const DEFAULT_SURAH = {
@@ -35,8 +35,6 @@ export function PlayerPage({ surah, onBack }) {
     // Track reciter changes to force reload
     const [reciterChangeTrigger, setReciterChangeTrigger] = useState(0);
 
-    // Bookmark state
-    const [bookmarked, setBookmarked] = useState(false);
     const [audioCached, setAudioCached] = useState(false);
     const [isDownloadingAudio, setIsDownloadingAudio] = useState(false);
     const [offlineAudioMessage, setOfflineAudioMessage] = useState('');
@@ -77,12 +75,6 @@ export function PlayerPage({ surah, onBack }) {
         // Increment trigger to force useEffect to run
         setReciterChangeTrigger(prev => prev + 1);
     }, [setCurrentReciter]);
-
-    const handleToggleBookmark = useCallback(async () => {
-        await toggleBookmark(currentSurah);
-        const bookmarkedStatus = await isBookmarked(currentSurah.number);
-        setBookmarked(bookmarkedStatus);
-    }, [currentSurah]);
 
     const handleSurahSelect = useCallback(async (selectedSurah) => {
         setIsPlaylistOpen(false);
@@ -203,20 +195,13 @@ export function PlayerPage({ surah, onBack }) {
     }, [currentSurah.number, currentReciter, reciterChangeTrigger, playFullSurah]);
 
 
-    // Save Last Read & Check Bookmark
+    // Save the current Surah as the last read item.
     useEffect(() => {
-        const updateState = async () => {
-            // Save as last read
-            await saveLastRead({
-                surahNumber: currentSurah.number,
-                surahName: currentSurah.name,
-                verseNumber: 1
-            });
-
-            const status = await isBookmarked(currentSurah.number);
-            setBookmarked(status);
-        };
-        updateState();
+        saveLastRead({
+            surahNumber: currentSurah.number,
+            surahName: currentSurah.name,
+            verseNumber: 1
+        });
     }, [currentSurah]);
 
     // Lock page scrolling while on the player (full-screen layout)
@@ -252,8 +237,6 @@ export function PlayerPage({ surah, onBack }) {
                 onBack={onBack}
                 reciterName={currentReciter.name}
                 onChangeReciter={() => setIsSelectorOpen(true)}
-                isBookmarked={bookmarked}
-                onToggleBookmark={handleToggleBookmark}
                 onTogglePlaylist={() => setIsPlaylistOpen(true)}
                 onDownloadAudio={handleDownloadAudio}
                 isAudioCached={audioCached}

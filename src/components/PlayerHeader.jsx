@@ -1,13 +1,11 @@
 import React from 'react';
-import { ArrowLeft, Bookmark, Share2, Headphones, LayoutList, Download, Check, Loader2 } from 'lucide-react';
+import { ArrowLeft, Headphones, LayoutList, Download, Check, Loader2 } from 'lucide-react';
 
 export const PlayerHeader = ({
     surah,
     onBack,
     reciterName,
     onChangeReciter,
-    isBookmarked,
-    onToggleBookmark,
     onTogglePlaylist,
     onDownloadAudio,
     isAudioCached,
@@ -80,15 +78,6 @@ export const PlayerHeader = ({
                         title="قائمة السور"
                     >
                         <LayoutList size={17} className="text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)] transition-colors" />
-                    </button>
-                    <button
-                        onClick={onToggleBookmark}
-                        className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors group"
-                    >
-                        <Bookmark size={17} className={`transition-colors ${isBookmarked ? 'fill-[var(--color-accent)] text-[var(--color-accent)]' : 'text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)]'}`} />
-                    </button>
-                    <button className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-[var(--radius-sm)] bg-[var(--color-bg-tertiary)] border border-[var(--color-border)] hover:border-[var(--color-accent)] transition-colors group">
-                        <Share2 size={17} className="text-[var(--color-text-secondary)] group-hover:text-[var(--color-accent)] transition-colors" />
                     </button>
                 </div>
             </div>
