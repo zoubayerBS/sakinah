@@ -55,6 +55,7 @@ export default defineConfig({
                 categories: ['education', 'lifestyle', 'books', 'audio']
             },
             workbox: {
+                disableDevLogs: true,
                 globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
                 globIgnores: [
                     '**/assets/moon-3d-*.js',
@@ -62,6 +63,14 @@ export default defineConfig({
                 ],
                 navigateFallbackDenylist: [/^\/oauth2-proxy/, /^\/api-proxy/, /^\/api/],
                 runtimeCaching: [
+                    {
+                        urlPattern: /^https:\/\/api\.aladhan\.com\/v1\/timingsBy(?:Address|City)(?:\?.*)?$/i,
+                        handler: 'NetworkOnly',
+                    },
+                    {
+                        urlPattern: /^https:\/\/photon\.komoot\.io\/api\/(?:\?.*)?$/i,
+                        handler: 'NetworkOnly',
+                    },
                     {
                         urlPattern: /\/assets\/moon-3d-[\w-]+\.js$/i,
                         handler: 'CacheFirst',

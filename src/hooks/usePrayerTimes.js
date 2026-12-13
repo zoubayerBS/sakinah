@@ -64,7 +64,7 @@ const getCachedPrayerDataForToday = (locationKey) => {
 };
 
 /**
- * Custom hook to fetch prayer times from Aladhan API.
+ * Custom hook to calculate Tunisia prayer times locally and use Aladhan elsewhere.
  * City and Hijri day adjustment are persisted in IndexedDB (Dexie) via kvService.
  */
 export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisia', initialAdjustment = null) => {
@@ -207,12 +207,44 @@ export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisi
             console.warn('Could not persist prayer location:', storageError);
         }
 
+        // Prayer times do not change during the local day. Reuse the saved
+        // schedule instead of calling an external provider on every app open.
+        if (cachedData) {
+            if (requestId === requestSequence.current) {
+                setError(null);
+                setLoading(false);
+            }
+            return;
+        }
+
         try {
-            const method = isTunisia ? 18 : 2;
-            const addressParams = new URLSearchParams({ address: queryAddress, method: String(method), adjustment: String(adjustment) });
             let freshData;
 
-            try {
+            if (isTunisia) {
+                const resolvedCoordinates = nextCoordinates || await geocodeTunisiaCity(nextLocation.city, apiCountry);
+                if (requestId !== requestSequence.current) return;
+
+                freshData = calculateTunisiaPrayerTimes(resolvedCoordinates);
+                if (!nextCoordinates) {
+                    setCoordinates(resolvedCoordinates);
+                    const savedLocation = {
+                        city: nextLocation.city,
+                        country: nextLocation.country,
+                        address: queryAddress,
+                        ...resolvedCoordinates,
+                    };
+                    try {
+                        await Promise.all([
+                            kvService.set('user-location', savedLocation),
+                            localStorage.setItem('user-location', JSON.stringify(savedLocation)),
+                        ]);
+                    } catch (storageError) {
+                        console.warn('Could not persist prayer time coordinates:', storageError);
+                    }
+                }
+            } else {
+                const method = 2;
+                const addressParams = new URLSearchParams({ address: queryAddress, method: String(method), adjustment: String(adjustment) });
                 let response;
                 try {
                     response = await fetchWithRetry(`https://api.aladhan.com/v1/timingsByAddress?${addressParams}`);
@@ -239,35 +271,6 @@ export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisi
                     throw new Error(result.status || 'Unknown error');
                 }
                 freshData = result.data;
-            } catch (apiError) {
-                if (requestId !== requestSequence.current) return;
-                if (cachedData) {
-                    console.warn('Aladhan is unavailable; using same-day cached prayer times:', apiError);
-                    freshData = cachedData;
-                } else if (isTunisia) {
-                    const resolvedCoordinates = nextCoordinates || await geocodeTunisiaCity(nextLocation.city, apiCountry);
-                    if (requestId !== requestSequence.current) return;
-                    freshData = calculateTunisiaPrayerTimes(resolvedCoordinates);
-                    if (!nextCoordinates) {
-                        setCoordinates(resolvedCoordinates);
-                        const savedLocation = {
-                            city: nextLocation.city,
-                            country: nextLocation.country,
-                            address: queryAddress,
-                            ...resolvedCoordinates,
-                        };
-                        try {
-                            await Promise.all([
-                                kvService.set('user-location', savedLocation),
-                                localStorage.setItem('user-location', JSON.stringify(savedLocation)),
-                            ]);
-                        } catch (storageError) {
-                            console.warn('Could not persist prayer time coordinates:', storageError);
-                        }
-                    }
-                } else {
-                    throw apiError;
-                }
             }
 
             if (requestId === requestSequence.current) {
@@ -281,7 +284,7 @@ export const usePrayerTimes = (initialCity = 'Moknine', initialCountry = 'Tunisi
             }
         } catch (err) {
             if (requestId === requestSequence.current) {
-                console.warn('Could not load prayer times from Aladhan or local calculation:', err);
+                console.warn('Could not load prayer times from the local calculation or Aladhan:', err);
                 setError(err.message);
             }
         } finally {
