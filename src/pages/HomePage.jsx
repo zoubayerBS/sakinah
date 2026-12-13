@@ -178,22 +178,18 @@ export const HomePage = ({ onNavigate, khitma, prayerTimes }) => {
                             <stop offset="100%" stopColor="#2C684D" />
                         </linearGradient>
                         <filter id="sakina-home-gooey-divider" x="-15%" y="-15%" width="130%" height="140%" colorInterpolationFilters="sRGB">
-                            <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="goo-blur" />
+                            <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="goo-blur" />
                             <feColorMatrix
                                 in="goo-blur"
                                 mode="matrix"
-                                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8"
+                                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -7"
                                 result="goo-shape"
                             />
                             <feComposite in="SourceGraphic" in2="goo-shape" operator="atop" />
                         </filter>
                     </defs>
                     <g filter="url(#sakina-home-gooey-divider)" fill="url(#sakina-home-gooey-fill)">
-                        <rect x="-24" y="-24" width="478" height="342" />
-                        <ellipse cx="24" cy="354" rx="116" ry="118" />
-                        <ellipse cx="164" cy="368" rx="150" ry="112" />
-                        <ellipse cx="324" cy="346" rx="152" ry="112" />
-                        <ellipse cx="442" cy="368" rx="116" ry="114" />
+                        <path d="M -24 -24 H 454 V 454 C 420 460 401 476 365 485 C 330 494 292 491 258 480 C 222 469 191 468 156 484 C 122 500 94 510 58 512 C 29 514 3 508 -24 496 Z" />
                     </g>
                 </svg>
             </div>
