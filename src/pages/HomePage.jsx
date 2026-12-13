@@ -173,9 +173,10 @@ export const HomePage = ({ onNavigate, khitma, prayerTimes }) => {
             <div className="sakina-home__gooey-background" aria-hidden="true">
                 <svg viewBox="0 0 430 520" preserveAspectRatio="none" focusable="false">
                     <defs>
-                        <linearGradient id="sakina-home-gooey-fill" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0%" stopColor="#205943" />
-                            <stop offset="100%" stopColor="#2C684D" />
+                        <linearGradient id="sakina-home-gooey-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="#174B37" />
+                            <stop offset="52%" stopColor="#246347" />
+                            <stop offset="100%" stopColor="#347654" />
                         </linearGradient>
                         <filter id="sakina-home-gooey-divider" x="-15%" y="-15%" width="130%" height="140%" colorInterpolationFilters="sRGB">
                             <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="goo-blur" />
