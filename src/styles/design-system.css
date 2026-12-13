@@ -45,6 +45,11 @@
   --color-primary: var(--color-accent);
   --color-highlight: #C3974C;
 
+  /* Homepage Gooey gradient */
+  --home-gooey-start: #174B37;
+  --home-gooey-mid: #246347;
+  --home-gooey-end: #347654;
+
   /* Semantic Colors */
   --color-success: #10B981;
   --color-warning: #F59E0B;
@@ -188,6 +193,10 @@
   --color-border: #3D3426;
   --color-divider: #2C2416;
 
+  --home-gooey-start: #17352C;
+  --home-gooey-mid: #1D493A;
+  --home-gooey-end: #275C47;
+
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.3);
   --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.4);
@@ -208,6 +217,10 @@
 
   --color-accent: #2C5E54;
   --color-highlight: #B8860B;
+
+  --home-gooey-start: #173F3D;
+  --home-gooey-mid: #205950;
+  --home-gooey-end: #2C6B5E;
 }
 
 /* Old Manuscript (Parchment & Ink) */
@@ -225,6 +238,10 @@
 
   --color-accent: #8B0000;
   --color-highlight: #CFB53B;
+
+  --home-gooey-start: #414331;
+  --home-gooey-mid: #555438;
+  --home-gooey-end: #686343;
 }
 
 /* Royal Night (Indigo & Gold) */
@@ -242,6 +259,10 @@
 
   --color-accent: #C9A961;
   --color-highlight: #FFD700;
+
+  --home-gooey-start: #182038;
+  --home-gooey-mid: #24314F;
+  --home-gooey-end: #343F60;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
@@ -263,6 +284,10 @@
 
   --color-accent: #0D9488;
   --color-highlight: #F59E0B;
+
+  --home-gooey-start: #07524A;
+  --home-gooey-mid: #0E6C61;
+  --home-gooey-end: #177C6F;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);

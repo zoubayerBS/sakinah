@@ -71,6 +71,10 @@ textarea:focus-visible {
   height: 100%;
 }
 
+.sakina-home__gooey-background stop {
+  transition: stop-color 500ms ease;
+}
+
 .sakina-home__brandbar {
   padding: 0.35rem 0.2rem 0.55rem;
 }
