@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { CalendarDays, ChevronLeft } from 'lucide-react';
 import { getMoonIllumination } from 'suncalc';
 import moonColorUrl from '@toppk/lalune/assets/moon-color-2k.jpg?url';
 
@@ -12,6 +13,13 @@ const MOON_PHASES_AR = [
     'التربيع الأخير',
     'هلال متناقص',
 ];
+
+export const getMoonPhaseInfo = (date = new Date()) => {
+    const { phase, fraction, waxing } = getMoonIllumination(date);
+    const phaseName = MOON_PHASES_AR[Math.round(phase * 8) % 8];
+    const illumination = new Intl.NumberFormat('ar', { maximumFractionDigits: 0 }).format(fraction * 100);
+    return { phase, fraction, waxing, phaseName, illumination };
+};
 
 const MoonGlyph = ({ phase, waxing }) => {
     const instanceId = useId().replaceAll(':', '');
@@ -92,7 +100,7 @@ const MoonGlyph = ({ phase, waxing }) => {
     );
 };
 
-const Moon3D = ({ date, observer, phase, waxing }) => {
+export const MoonVisual = ({ date, observer, phase, waxing, sizeClass = 'h-28 w-28 sm:h-32 sm:w-32' }) => {
     const containerRef = useRef(null);
     const moonRef = useRef(null);
     const dateRef = useRef(date);
@@ -162,10 +170,10 @@ const Moon3D = ({ date, observer, phase, waxing }) => {
     }, [latitude, longitude]);
 
     return (
-        <div className="relative grid h-28 w-28 shrink-0 place-items-center sm:h-32 sm:w-32" aria-hidden="true">
+        <div className={`relative grid shrink-0 place-items-center ${sizeClass}`} aria-hidden="true">
             <div className="absolute inset-1 rounded-full border border-white/[0.09]" />
             <div className="absolute inset-3 rounded-full border border-white/[0.06]" />
-            <div className="absolute h-24 w-24 rounded-full bg-white/10 blur-xl sm:h-28 sm:w-28" />
+            <div className="absolute inset-2 rounded-full bg-white/10 blur-xl" />
             <div
                 ref={containerRef}
                 className={`absolute inset-0 z-10 transition-opacity duration-700 ${isReady ? 'opacity-100' : 'opacity-0'}`}
@@ -175,10 +183,8 @@ const Moon3D = ({ date, observer, phase, waxing }) => {
     );
 };
 
-export const MoonPhaseCard = ({ date, hijriDate, observer }) => {
-    const { phase, fraction, waxing } = getMoonIllumination(date);
-    const phaseName = MOON_PHASES_AR[Math.round(phase * 8) % 8];
-    const illumination = new Intl.NumberFormat('ar', { maximumFractionDigits: 0 }).format(fraction * 100);
+export const MoonPhaseCard = ({ date, hijriDate, observer, onOpenCalendar }) => {
+    const { phase, waxing, phaseName, illumination } = getMoonPhaseInfo(date);
 
     return (
         <section
@@ -200,9 +206,16 @@ export const MoonPhaseCard = ({ date, hijriDate, observer }) => {
                     <h2 className="mt-1 font-arabic text-lg font-black leading-tight text-white sm:text-xl">
                         القمر اليوم
                     </h2>
-                    <p className="mt-1 font-arabic text-xs text-white/65">
-                        {hijriDate.day} {hijriDate.month} {hijriDate.year} هـ
-                    </p>
+                    <button
+                        type="button"
+                        onClick={onOpenCalendar}
+                        aria-label="فتح التقويم الهجري ومتابعة الصيام"
+                        className="mt-1 inline-flex items-center gap-1.5 rounded-lg font-arabic text-xs text-white/70 transition-colors hover:text-[#f3dfad] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3dfad]"
+                    >
+                        <CalendarDays size={13} />
+                        <span>{hijriDate.day} {hijriDate.month} {hijriDate.year} هـ</span>
+                        <ChevronLeft size={13} className="opacity-70" />
+                    </button>
 
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                         <span className="rounded-full border border-white/15 bg-white/[0.07] px-3 py-1 font-arabic text-xs font-bold text-[#f3dfad]">
@@ -214,7 +227,7 @@ export const MoonPhaseCard = ({ date, hijriDate, observer }) => {
                     </div>
                 </div>
 
-                <Moon3D date={date} observer={observer} phase={phase} waxing={waxing} />
+                <MoonVisual date={date} observer={observer} phase={phase} waxing={waxing} />
             </div>
         </section>
     );

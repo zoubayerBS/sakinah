@@ -6,6 +6,7 @@ import { PrayerTimesPage } from './pages/PrayerTimesPage.jsx';
 import { KhitmaPage } from './pages/KhitmaPage.jsx';
 import MushafPage from './pages/MushafPage.jsx';
 import { AdhkarPage } from './pages/AdhkarPage.jsx';
+import { HijriCalendarPage } from './pages/HijriCalendarPage.jsx';
 import { OnboardingPage } from './pages/OnboardingPage.jsx';
 import { NavigationBar } from './components/NavigationBar.jsx';
 import { AudioProvider, useAudio } from './context/AudioContext.jsx';
@@ -212,6 +213,13 @@ const AppContent = () => {
 
                 {currentPage === 'prayer' && (
                     <PrayerTimesPage
+                        onBack={() => handleNavigate('home')}
+                        prayerTimes={prayerTimes}
+                    />
+                )}
+
+                {currentPage === 'calendar' && (
+                    <HijriCalendarPage
                         onBack={() => handleNavigate('home')}
                         prayerTimes={prayerTimes}
                     />

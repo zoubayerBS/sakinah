@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { BookOpen, Book, Sun, Moon, Clock, ChevronLeft, RefreshCw, MapPin } from 'lucide-react';
+import { BookOpen, Book, Sun, Moon, Clock, ChevronLeft, RefreshCw, MapPin, CalendarDays } from 'lucide-react';
 import { DailyAyah } from '../components/DailyAyah.jsx';
 import RamadanWidget from '../components/RamadanWidget.jsx';
-import { MoonPhaseCard } from '../components/MoonPhaseCard.jsx';
+import { MoonVisual, getMoonPhaseInfo } from '../components/MoonPhaseCard.jsx';
 import { getHijriDateParts } from '../utils/hijri-utils.js';
 import { getClockPartsInTimeZone } from '../utils/time-utils.js';
 import { getKhitmaProgress } from '../utils/khitma-utils.js';
@@ -111,6 +111,7 @@ export const HomePage = ({ onNavigate, khitma, prayerTimes }) => {
     }, [coordinates?.latitude, coordinates?.longitude, meta?.latitude, meta?.longitude]);
     const { hour: localHour } = getClockPartsInTimeZone(now, meta?.timezone);
     const { greeting, isMorning } = getTimeOfDayInfo(localHour);
+    const moonInfo = useMemo(() => getMoonPhaseInfo(now), [now]);
 
     const nextPrayerInfo = useMemo(() => {
         if (!timings) return null;
@@ -170,35 +171,10 @@ export const HomePage = ({ onNavigate, khitma, prayerTimes }) => {
             onTouchEnd={handleTouchEnd}
             dir="rtl"
         >
-            <div className="sakina-home__gooey-background" aria-hidden="true">
-                <svg viewBox="0 0 430 520" preserveAspectRatio="none" focusable="false">
-                    <defs>
-                        <linearGradient id="sakina-home-gooey-fill" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="var(--home-gooey-start)" />
-                            <stop offset="52%" stopColor="var(--home-gooey-mid)" />
-                            <stop offset="100%" stopColor="var(--home-gooey-end)" />
-                        </linearGradient>
-                        <filter id="sakina-home-gooey-divider" x="-15%" y="-15%" width="130%" height="140%" colorInterpolationFilters="sRGB">
-                            <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="goo-blur" />
-                            <feColorMatrix
-                                in="goo-blur"
-                                mode="matrix"
-                                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -7"
-                                result="goo-shape"
-                            />
-                            <feComposite in="SourceGraphic" in2="goo-shape" operator="atop" />
-                        </filter>
-                    </defs>
-                    <g filter="url(#sakina-home-gooey-divider)" fill="url(#sakina-home-gooey-fill)">
-                        <path d="M -24 -24 H 454 V 454 C 420 460 401 476 365 485 C 330 494 292 491 258 480 C 222 469 191 468 156 484 C 122 500 94 510 58 512 C 29 514 3 508 -24 496 Z" />
-                    </g>
-                </svg>
-            </div>
-
             {/* Pull-to-Refresh Indicator */}
             {(pullDistance > 0 || isRefreshing) && (
                 <div
-                    className="flex items-center justify-center transition-all duration-300"
+                    className="flex items-center justify-center transition-all duration-300 relative z-20"
                     style={{
                         height: isRefreshing ? '56px' : `${pullDistance}px`,
                         opacity: Math.min(1, pullDistance / PULL_THRESHOLD)
@@ -212,108 +188,182 @@ export const HomePage = ({ onNavigate, khitma, prayerTimes }) => {
                 </div>
             )}
 
-            <div className="sakina-home__content relative max-w-2xl mx-auto px-4 sm:px-6 pb-8 safe-top-page flex flex-col gap-4 sm:gap-5 animate-fade-in-up">
-
-                {/* ─── 1. COMPACT TOP HEADER BAR ─── */}
-                <header className="sakina-home__brandbar flex items-center justify-start gap-3 px-1">
-                    <div className="flex items-center gap-3 min-w-0">
-                        <img
-                            src="/logo2.png"
-                            alt="سكينة"
-                            className="h-11 sm:h-12 w-auto shrink-0"
+            {/* ─── LUNAR SANCTUARY HERO ZONE ─── */}
+            <div className="sakina-home__hero relative">
+                <div className="sakina-home__gooey-background" aria-hidden="true">
+                    <svg className="sakina-home__gooey-main" viewBox="0 0 1200 560" preserveAspectRatio="none" focusable="false">
+                        <defs>
+                            <linearGradient id="sakina-home-gooey-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stopColor="var(--home-gooey-start)" />
+                                <stop offset="52%" stopColor="var(--home-gooey-mid)" />
+                                <stop offset="100%" stopColor="var(--home-gooey-end)" />
+                            </linearGradient>
+                            <radialGradient id="sakina-home-gooey-sheen" cx="18%" cy="22%" r="65%">
+                                <stop offset="0%" stopColor="#f3dfad" stopOpacity="0.14" />
+                                <stop offset="55%" stopColor="var(--home-gooey-end)" stopOpacity="0.05" />
+                                <stop offset="100%" stopColor="var(--home-gooey-start)" stopOpacity="0" />
+                            </radialGradient>
+                        </defs>
+                        <path
+                            fill="url(#sakina-home-gooey-fill)"
+                            d="M 0 0 H 1200 V 498 C 820 562 340 552 0 506 Z"
                         />
-                        <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                                <h1 className="font-arabic font-black text-xl sm:text-2xl text-(--color-text-primary) leading-none">
-                                    سكينة
-                                </h1>
-                                <span className="text-lg text-(--color-highlight)/40 font-arabic select-none leading-none">
-                                    ﷽
-                                </span>
-                            </div>
-                            <p className="font-arabic text-xs text-(--color-text-secondary) opacity-80 truncate mt-1">
-                                {greeting}
-                            </p>
-                        </div>
-                    </div>
+                        <path
+                            fill="url(#sakina-home-gooey-sheen)"
+                            d="M 0 0 H 1200 V 498 C 820 562 340 552 0 506 Z"
+                        />
+                    </svg>
+                </div>
 
-                </header>
+                <div className="sakina-home__content sakina-home__hero-inner relative max-w-2xl mx-auto px-4 sm:px-6 safe-top-page flex flex-col gap-4 sm:gap-5">
 
-                <MoonPhaseCard date={now} hijriDate={hijriDate} observer={moonObserver} />
-
-                {/* ─── 2. NEXT PRAYER LIVE BANNER (FULL WIDTH) ─── */}
-                <button
-                    onClick={() => { tapLight(); onNavigate('prayer'); }}
-                    className="sakina-home__prayer-card relative isolate w-full overflow-hidden bg-(--color-bg-secondary) border border-(--color-border) hover:border-(--color-accent) rounded-3xl p-4 sm:p-5 shadow-sm transition-all text-right active:scale-[0.99] group"
-                >
-                    <div className="relative z-10 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-11 h-11 rounded-2xl bg-(--color-accent)/12 text-(--color-accent) flex items-center justify-center shrink-0">
-                                <Clock size={20} />
-                            </div>
+                    {/* ─── 1. MINIMAL TOP BAR (Brand + Hijri Calendar Pill) ─── */}
+                    <header className="sakina-home__brandbar flex items-center justify-between gap-3 px-0.5">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                            <img
+                                src="/logo2.png"
+                                alt="سكينة"
+                                className="h-9 sm:h-10 w-auto shrink-0"
+                            />
                             <div className="min-w-0">
-                                <div className="flex items-center gap-1.5 text-[11px] font-arabic text-(--color-text-tertiary)">
-                                    <MapPin size={11} className="shrink-0" />
+                                <div className="flex items-center gap-1.5">
+                                    <h1 className="font-arabic font-black text-lg sm:text-xl text-white leading-none">
+                                        سكينة
+                                    </h1>
+                                    <span className="text-base text-[#f3dfad]/50 font-arabic select-none leading-none">
+                                        ﷽
+                                    </span>
+                                </div>
+                                <p className="font-arabic text-[11px] text-white/65 truncate mt-0.5">
+                                    {greeting}
+                                </p>
+                            </div>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => { tapLight(); onNavigate('calendar'); }}
+                            aria-label="فتح التقويم الهجري ومتابعة الصيام"
+                            className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-white/18 bg-white/10 px-3 py-1.5 font-arabic text-[11px] font-bold text-[#f3dfad] transition-colors hover:bg-white/15 active:scale-95"
+                        >
+                            <CalendarDays size={13} className="shrink-0" />
+                            <span className="whitespace-nowrap">{hijriDate.day} {hijriDate.month}</span>
+                        </button>
+                    </header>
+
+                    {/* ─── 2. UNIFIED LUNAR & NEXT PRAYER STAGE (DIRECTLY ON HERO SKY) ─── */}
+                    <div className="relative flex items-center justify-between gap-3 sm:gap-5 px-1 py-1">
+                        {/* Subtle ambient sky dots */}
+                        <div className="pointer-events-none absolute left-4 top-2 h-1 w-1 rounded-full bg-white/60" />
+                        <div className="pointer-events-none absolute left-24 top-6 h-1.5 w-1.5 rounded-full bg-[#f3dfad]/70" />
+                        <div className="pointer-events-none absolute left-16 bottom-3 h-1 w-1 rounded-full bg-white/45" />
+
+                        {/* Right: Next Prayer Countdown + Moon Phase */}
+                        <div className="min-w-0 flex-1 space-y-3 text-right">
+                            <button
+                                type="button"
+                                onClick={() => { tapLight(); onNavigate('prayer'); }}
+                                className="group block w-full text-right rounded-2xl transition-opacity hover:opacity-95 active:scale-[0.99]"
+                            >
+                                <div className="flex items-center gap-1.5 text-[11px] font-arabic text-white/65">
+                                    <MapPin size={11} className="shrink-0 text-[#f3dfad]/80" />
                                     <span className="truncate">{city}</span>
                                 </div>
+
                                 {prayerLoading && !nextPrayerInfo ? (
-                                    <div className="h-5 w-32 bg-(--color-text-primary)/10 rounded-full animate-pulse mt-1" />
+                                    <div className="h-8 w-40 bg-white/15 rounded-full animate-pulse mt-2" />
                                 ) : nextPrayerInfo ? (
-                                    <p className="font-arabic font-black text-base sm:text-lg text-(--color-text-primary) leading-tight mt-0.5 truncate">
-                                        الصلاة القادمة: <span className="text-(--color-accent)">{nextPrayerInfo.name}</span>
-                                    </p>
+                                    <div className="mt-1.5">
+                                        <div className="flex items-baseline gap-2.5 flex-wrap">
+                                            <span className="font-arabic text-2xl sm:text-3xl font-black text-white leading-none">
+                                                {nextPrayerInfo.name}
+                                            </span>
+                                            <span className="font-ui text-xl sm:text-2xl font-black text-[#f3dfad] leading-none" dir="ltr">
+                                                {nextPrayerInfo.time}
+                                            </span>
+                                        </div>
+                                        <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 font-arabic text-[11px] font-bold text-white/90">
+                                            <Clock size={12} className="text-[#f3dfad]" />
+                                            <span>بعد {nextPrayerInfo.countdownLabel}</span>
+                                            <ChevronLeft size={12} className="opacity-70" />
+                                        </div>
+                                    </div>
                                 ) : (
-                                    <p className="font-arabic font-bold text-sm text-(--color-text-primary) mt-0.5">
+                                    <p className="mt-1.5 font-arabic text-lg font-black text-white">
                                         مواقيت الصلاة
                                     </p>
                                 )}
-                            </div>
-                        </div>
+                            </button>
 
-                        {nextPrayerInfo ? (
-                            <div className="text-left shrink-0">
-                                <div className="font-ui font-black text-lg sm:text-xl text-(--color-text-primary) leading-none" dir="ltr">
-                                    {nextPrayerInfo.time}
-                                </div>
-                                <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-(--color-accent)/10 text-(--color-accent) font-arabic font-bold text-[10px]">
-                                    بعد {nextPrayerInfo.countdownLabel}
+                            {/* Moon Phase summary pill (opens Hijri & Fasting calendar) */}
+                            <button
+                                type="button"
+                                onClick={() => { tapLight(); onNavigate('calendar'); }}
+                                className="inline-flex flex-wrap items-center gap-2 text-right transition-opacity hover:opacity-90"
+                            >
+                                <span className="rounded-full border border-white/15 bg-white/[0.08] px-2.5 py-0.5 font-arabic text-[11px] font-bold text-[#f3dfad]">
+                                    {moonInfo.phaseName}
                                 </span>
+                                <span className="font-arabic text-[11px] text-white/60">
+                                    إضاءة {moonInfo.illumination}٪
+                                </span>
+                            </button>
+                        </div>
+
+                        {/* Left: 3D Moon floating directly on the sky */}
+                        <button
+                            type="button"
+                            onClick={() => { tapLight(); onNavigate('calendar'); }}
+                            aria-label={`القمر اليوم: ${moonInfo.phaseName} — فتح التقويم الهجري`}
+                            className="shrink-0 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f3dfad]"
+                        >
+                            <MoonVisual
+                                date={now}
+                                observer={moonObserver}
+                                phase={moonInfo.phase}
+                                waxing={moonInfo.waxing}
+                                sizeClass="h-28 w-28 sm:h-32 sm:w-32"
+                            />
+                        </button>
+                    </div>
+
+                    {/* ─── 3. SINGLE ANCHORED MUSHAF ACTION PILL ─── */}
+                    <button
+                        type="button"
+                        onClick={() => { tapLight(); onNavigate('mushaf'); }}
+                        className="sakina-home__mushaf-card relative isolate flex w-full items-center justify-between gap-3 overflow-hidden rounded-3xl p-3.5 sm:p-4 text-right transition-all active:scale-[0.99]"
+                        aria-label={`متابعة قراءة المصحف صفحة ${lastMushafPage}`}
+                    >
+                        <div className="flex min-w-0 items-center gap-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#f3dfad]">
+                                <BookOpen size={20} />
                             </div>
-                        ) : (
-                            <ChevronLeft size={18} className="text-(--color-text-tertiary) shrink-0" />
-                        )}
-                    </div>
-                </button>
-
-                {/* Compact Mushaf card follows the next prayer inside the shared Gooey backdrop. */}
-                <button
-                    onClick={() => { tapLight(); onNavigate('mushaf'); }}
-                    className="sakina-home__mushaf-card relative isolate flex w-full items-center justify-between gap-3 overflow-hidden rounded-3xl p-3.5 sm:p-4 text-right transition-all active:scale-[0.99]"
-                    aria-label={`متابعة قراءة المصحف صفحة ${lastMushafPage}`}
-                >
-                    <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#f3dfad]">
-                            <BookOpen size={20} />
+                            <div className="min-w-0">
+                                <h2 className="font-arabic text-base font-black leading-tight sm:text-lg text-white">
+                                    متابعة المصحف
+                                </h2>
+                                <p className="mt-0.5 truncate font-arabic text-[11px] text-white/70 sm:text-xs">
+                                    القراءة بالتشكيل العثماني
+                                </p>
+                            </div>
                         </div>
-                        <div className="min-w-0">
-                            <h2 className="font-arabic text-base font-black leading-tight sm:text-lg">
-                                المصحف
-                            </h2>
-                            <p className="mt-0.5 truncate font-arabic text-[11px] text-white/70 sm:text-xs">
-                                متابعة القراءة بالتشكيل العثماني
-                            </p>
+                        <div className="flex shrink-0 items-center gap-2">
+                            <span className="rounded-full bg-[#f3dfad]/18 px-3 py-1 font-arabic text-[11px] font-black text-[#f3dfad]">
+                                صفحة {lastMushafPage}
+                            </span>
+                            <ChevronLeft size={16} className="text-white/75" />
                         </div>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2.5">
-                        <span className="rounded-full bg-white/12 px-2.5 py-1 font-arabic text-[10px] font-bold text-white/90">
-                            صفحة {lastMushafPage}
-                        </span>
-                        <ChevronLeft size={16} className="text-white/75" />
-                    </div>
-                </button>
+                    </button>
+                </div>
+            </div>
 
-                {/* Ramadan Widget (only active during Ramadan) */}
-                <RamadanWidget prayerTimes={prayerTimes} />
+            <div className="sakina-home__content sakina-home__lower relative max-w-2xl mx-auto px-4 sm:px-6 pb-8 flex flex-col gap-4 sm:gap-5 animate-fade-in-up">
+
+                {/* Ramadan Widget (only active during Ramadan / pre-Ramadan) */}
+                <RamadanWidget
+                    prayerTimes={prayerTimes}
+                    onOpenCalendar={() => onNavigate('calendar')}
+                />
 
                 {/* ─── 3. QUICK ACCESS CARDS ─── */}
                 <div className="sakina-home__bento grid grid-cols-2 gap-3.5 sm:gap-4">
