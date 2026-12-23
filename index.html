@@ -142,11 +142,19 @@
   <script>
     // Remove loading screen after app initializes
     // Update theme-color meta tag based on current theme
+    const THEME_COLORS = {
+      light: '#164935',
+      white: '#0B4F4A',
+      dark: '#102820',
+      damas: '#153B39',
+      manuscript: '#3D241C',
+      royal: '#0F1A38',
+    };
     const updateThemeColor = () => {
-      const theme = document.documentElement.getAttribute('data-theme');
+      const theme = document.documentElement.getAttribute('data-theme') || 'light';
       const metaThemeColor = document.querySelector('meta[name="theme-color"]');
       if (metaThemeColor) {
-        metaThemeColor.setAttribute('content', theme === 'dark' ? '#2C2416' : '#FFFFFF');
+        metaThemeColor.setAttribute('content', THEME_COLORS[theme] || THEME_COLORS.light);
       }
     };
 

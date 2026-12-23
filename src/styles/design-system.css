@@ -33,11 +33,11 @@
 
   /* Text */
   --color-text-primary: #17332A;
-  --color-text-secondary: #5E7167;
-  --color-text-tertiary: #87968C;
+  --color-text-secondary: #53675C;
+  --color-text-tertiary: #6B7D73;
 
   /* Borders & Dividers */
-  --color-border: #E0E6DE;
+  --color-border: #DCE4DA;
   --color-divider: #E9EDE7;
 
   /* Accents */
@@ -46,9 +46,9 @@
   --color-highlight: #C3974C;
 
   /* Homepage Gooey gradient */
-  --home-gooey-start: #174B37;
-  --home-gooey-mid: #246347;
-  --home-gooey-end: #347654;
+  --home-gooey-start: #164935;
+  --home-gooey-mid: #236146;
+  --home-gooey-end: #327452;
 
   /* Semantic Colors */
   --color-success: #10B981;
@@ -182,87 +182,90 @@
 
 /* Dark Mode Theme */
 [data-theme="dark"] {
-  --color-bg-primary: #1A1612;
-  --color-bg-secondary: #2C2416;
-  --color-bg-tertiary: #3D3426;
+  --color-bg-primary: #121513;
+  --color-bg-secondary: #1B201D;
+  --color-bg-tertiary: #252C28;
 
-  --color-text-primary: #F5F1E8;
-  --color-text-secondary: #B8A88A;
-  --color-text-tertiary: #8B7355;
+  --color-text-primary: #F2F0E8;
+  --color-text-secondary: #B9C2BA;
+  --color-text-tertiary: #87948B;
 
-  --color-border: #3D3426;
-  --color-divider: #2C2416;
+  --color-border: #2C352F;
+  --color-divider: #202622;
 
-  --home-gooey-start: #17352C;
-  --home-gooey-mid: #1D493A;
-  --home-gooey-end: #275C47;
+  --color-accent: #46B389;
+  --color-highlight: #DFB96B;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
-  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --home-gooey-start: #102820;
+  --home-gooey-mid: #173A2E;
+  --home-gooey-end: #214D3D;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.45);
 }
 
 /* Damas Paper (Sophisticated Teal & Gold) */
 [data-theme="damas"] {
-  --color-bg-primary: #F8FAF9;
-  --color-bg-secondary: #EFF4F2;
-  --color-bg-tertiary: #E5EDE9;
+  --color-bg-primary: #F3F7F5;
+  --color-bg-secondary: #FFFFFF;
+  --color-bg-tertiary: #E6EFEA;
 
-  --color-text-primary: #1A3A34;
-  --color-text-secondary: #2F524C;
-  --color-text-tertiary: #5C7A75;
+  --color-text-primary: #163630;
+  --color-text-secondary: #345952;
+  --color-text-tertiary: #5E7D77;
 
   --color-border: #D1DFDA;
-  --color-divider: #E0EAE5;
+  --color-divider: #E3ECE8;
 
-  --color-accent: #2C5E54;
-  --color-highlight: #B8860B;
+  --color-accent: #1E5C52;
+  --color-highlight: #C28D38;
 
-  --home-gooey-start: #173F3D;
-  --home-gooey-mid: #205950;
-  --home-gooey-end: #2C6B5E;
+  --home-gooey-start: #153B39;
+  --home-gooey-mid: #1E554D;
+  --home-gooey-end: #2A685C;
 }
 
 /* Old Manuscript (Parchment & Ink) */
 [data-theme="manuscript"] {
   --color-bg-primary: #F4ECD8;
-  --color-bg-secondary: #EFDFBA;
-  --color-bg-tertiary: #E8D2A0;
+  --color-bg-secondary: #FAF3E3;
+  --color-bg-tertiary: #EADBC0;
 
   --color-text-primary: #2B1B17;
   --color-text-secondary: #5D4037;
-  --color-text-tertiary: #8D6E63;
+  --color-text-tertiary: #7D5E52;
 
   --color-border: #D7C49E;
-  --color-divider: #E4D5B7;
+  --color-divider: #E5D6B8;
 
-  --color-accent: #8B0000;
-  --color-highlight: #CFB53B;
+  --color-accent: #8E2929;
+  --color-highlight: #C59F36;
 
-  --home-gooey-start: #414331;
-  --home-gooey-mid: #555438;
-  --home-gooey-end: #686343;
+  --home-gooey-start: #3D241C;
+  --home-gooey-mid: #4F2F25;
+  --home-gooey-end: #613B2E;
 }
 
 /* Royal Night (Indigo & Gold) */
 [data-theme="royal"] {
-  --color-bg-primary: #0F172A;
-  --color-bg-secondary: #1E293B;
-  --color-bg-tertiary: #334155;
+  --color-bg-primary: #0B1120;
+  --color-bg-secondary: #131C31;
+  --color-bg-tertiary: #1E2A45;
 
   --color-text-primary: #F1F5F9;
-  --color-text-secondary: #CBD5E1;
-  --color-text-tertiary: #94A3B8;
+  --color-text-secondary: #C5D0E0;
+  --color-text-tertiary: #8B9BB4;
 
-  --color-border: #334155;
-  --color-divider: #1E293B;
+  --color-border: #263554;
+  --color-divider: #19233B;
 
-  --color-accent: #C9A961;
-  --color-highlight: #FFD700;
+  --color-accent: #D4B26A;
+  --color-highlight: #E6C46A;
 
-  --home-gooey-start: #182038;
-  --home-gooey-mid: #24314F;
-  --home-gooey-end: #343F60;
+  --home-gooey-start: #0F1A38;
+  --home-gooey-mid: #172750;
+  --home-gooey-end: #223668;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
@@ -271,23 +274,23 @@
 
 /* Pure White (Clean & Minimal) */
 [data-theme="white"] {
-  --color-bg-primary: #FFFFFF;
-  --color-bg-secondary: #F8F9FA;
-  --color-bg-tertiary: #F1F3F5;
+  --color-bg-primary: #FAFBFB;
+  --color-bg-secondary: #FFFFFF;
+  --color-bg-tertiary: #F0F3F5;
 
-  --color-text-primary: #1A1A2E;
-  --color-text-secondary: #6B7280;
-  --color-text-tertiary: #9CA3AF;
+  --color-text-primary: #18222F;
+  --color-text-secondary: #526071;
+  --color-text-tertiary: #798796;
 
-  --color-border: #E5E7EB;
-  --color-divider: #F3F4F6;
+  --color-border: #E2E8EE;
+  --color-divider: #EFF3F6;
 
-  --color-accent: #0D9488;
-  --color-highlight: #F59E0B;
+  --color-accent: #0D8C80;
+  --color-highlight: #D98A1B;
 
-  --home-gooey-start: #07524A;
-  --home-gooey-mid: #0E6C61;
-  --home-gooey-end: #177C6F;
+  --home-gooey-start: #0B4F4A;
+  --home-gooey-mid: #0F6860;
+  --home-gooey-end: #177F74;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);

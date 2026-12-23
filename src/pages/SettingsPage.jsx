@@ -75,12 +75,12 @@ export const SettingsPage = ({ theme, toggleTheme, setTheme, onBack, autoNightMo
                     <div className="bg-[var(--color-bg-secondary)] border border-[var(--color-border)] rounded-[var(--radius-lg)] p-6">
                         <div className="grid grid-cols-3 gap-4" dir="rtl">
                             {[
-                                { id: 'light', name: 'نهاري', sub: 'Beige', bg: '#F5F1E8', text: '#2C2416' },
-                                { id: 'white', name: 'أبيض', sub: 'Blanc', bg: '#FFFFFF', text: '#1A1A2E' },
-                                { id: 'dark', name: 'ليلي', sub: 'Sombre', bg: '#1A1612', text: '#F5F1E8' },
-                                { id: 'manuscript', name: 'منشور', sub: 'Parchmin', bg: '#F4ECD8', text: '#2B1B17' },
-                                { id: 'damas', name: 'دمشقي', sub: 'Damas', bg: '#F8FAF9', text: '#1A3A34' },
-                                { id: 'royal', name: 'ملكي', sub: 'Royal', bg: '#0F172A', text: '#F1F5F9' },
+                                { id: 'light', name: 'نهاري', sub: 'Beige', bg: '#F6F5EF', text: '#24634D' },
+                                { id: 'white', name: 'أبيض', sub: 'Blanc', bg: '#FAFBFB', text: '#0D8C80' },
+                                { id: 'dark', name: 'ليلي', sub: 'Sombre', bg: '#121513', text: '#46B389' },
+                                { id: 'manuscript', name: 'منشور', sub: 'Parchemin', bg: '#F4ECD8', text: '#8E2929' },
+                                { id: 'damas', name: 'دمشقي', sub: 'Damas', bg: '#F3F7F5', text: '#1E5C52' },
+                                { id: 'royal', name: 'ملكي', sub: 'Royal', bg: '#0B1120', text: '#D4B26A' },
                             ].map((t) => (
                                 <button
                                     key={t.id}
